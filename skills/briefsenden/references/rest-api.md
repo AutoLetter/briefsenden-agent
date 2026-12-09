@@ -1,7 +1,7 @@
 # Sending letters over the REST API (curl)
 
 For agents **without** the briefsenden.com MCP server but with an HTTP client. It covers only what the MCP
-tools can do too: balance, cost estimate, sending, status. Address book, sender profiles, mail merge and
+tools can do too: balance, cost estimate, print preview, sending, status. Address book, sender profiles, mail merge and
 webhooks are not part of this skill. Base URL: `https://www.briefsenden.com/api/v1`.
 
 ## Credential
@@ -19,7 +19,7 @@ An API key (`X-Api-Key: bv_test_…` or `bv_live_…`) or an OAuth 2.0 access to
 
 ## Steps
 
-1. **Balance and price.**
+1. **Balance and price.** For a price question without a PDF:
 
    ```bash
    curl -s https://www.briefsenden.com/api/v1/balance -H "X-Api-Key: $BRIEFSENDEN_API_KEY"
@@ -31,37 +31,54 @@ An API key (`X-Api-Key: bv_test_…` or `bv_live_…`) or an OAuth 2.0 access to
    # {"costEurCents": …, "costCoins": …, "country": "DE"}
    ```
 
-2. **Confirm** recipient, pages, options and price with the user.
-
-3. **Send the PDF** as `multipart/form-data`. Use `--form-string` for text fields and `-F` only for the file:
-   `-F` would read a local file if a value starts with `@` or `<`.
+2. **Preview** the letter: it is checked exactly like sending, nothing is sent or charged. Send it as
+   `multipart/form-data`. Use `--form-string` for text fields and `-F` only for the file: `-F` would read a
+   local file if a value starts with `@` or `<`.
 
    ```bash
-   curl -s -X POST https://www.briefsenden.com/api/v1/letters/simple \
+   curl -s -X POST https://www.briefsenden.com/api/v1/letters/preview \
      -H "X-Api-Key: $BRIEFSENDEN_API_KEY" \
-     -H "Idempotency-Key: 6f1c2b3a-0d4e-4f5a-9b8c-7d6e5f4a3b2c" \
      -F "file=@brief.pdf" \
      --form-string "recipientLine1=Max Mustermann" \
      --form-string "recipientLine2=Musterstraße 1" \
      --form-string "recipientZip=12345" \
      --form-string "recipientCity=Berlin" \
      --form-string "recipientCountry=DE" \
-     --form-string "color=bw" \
-     --form-string "duplex=simplex"
+     --form-string "color=BW" \
+     --form-string "duplex=SIMPLEX" \
+     > preview.json
    ```
 
    - Address already in the PDF window (made with `brief-pdf`): drop the `recipient*` fields and send
      `--form-string "addressInPdf=true"`.
-   - PDF on the web: `--form-string "pdfUrl=https://…"` instead of `file`.
-   - More fields: `registeredLetter` (`EINSCHREIBEN`, `EINSCHREIBEN_EINWURF`, `EINSCHREIBEN_RÜCKSCHEIN`,
-     Germany only, simplex only), `sendAt` (ISO 8601, up to 90 days ahead), `fitToA4=true`,
-     `senderProfileId` or `senderName`, `senderStreet`, `senderZip`, `senderCity` together.
-   - **Values differ from the MCP tool:** `color` is `color` (or `1`) for colour, anything else black and
-     white; `duplex` is `duplex` (or `1`) for both sides. A typo silently gives black and white simplex.
-   - The response (`201`) has `id`, `status`, `warnings`, `costCoins`, `pages`. Report ID and status, mention
-     `warnings`.
+   - More fields, with the same values as the MCP tools: `color` (`BW`, `COLOR`), `duplex` (`SIMPLEX`,
+     `DUPLEX`), `registeredLetter` (`EINSCHREIBEN`, `EINSCHREIBEN_EINWURF`, `EINSCHREIBEN_RÜCKSCHEIN`, Germany
+     only, simplex only), `sendAt` (ISO 8601, up to 90 days ahead), `fitToA4=true`, `senderProfileId` or
+     `sender.name`, `sender.street`, `sender.zip`, `sender.city` together.
+   - PDF on the web: download it first (`curl -sfL -o brief.pdf "https://…"`) and check it with PDF tools.
+   - The answer is `{"preview": {…}, "pagePngBase64": "…"}`. `preview` has `canSend`, `canSendAsTest`,
+     `recipient`, `pages`, `costCoins`, `costEurCents`, `availableCoins`, `warnings`, `errors`. Read it with
+     `jq '.preview' preview.json`; never print `pagePngBase64` into the conversation. To show page 1, decode
+     it into a file and open that: `jq -r .pagePngBase64 preview.json | base64 -d > page1.png`.
+   - With `errors`, fix them and preview again. `canSend: false` without errors means not enough Coins.
 
-4. **Status.** `GET /api/v1/letters/{id}` for one letter (status, tracking, events), `GET /api/v1/letters`
+3. **Confirm** recipient, pages, options, price and `warnings` with the user.
+
+4. **Send** the same form to `POST /api/v1/letters`, now with an `Idempotency-Key` header:
+
+   ```bash
+   curl -s -X POST https://www.briefsenden.com/api/v1/letters \
+     -H "X-Api-Key: $BRIEFSENDEN_API_KEY" \
+     -H "Idempotency-Key: 6f1c2b3a-0d4e-4f5a-9b8c-7d6e5f4a3b2c" \
+     -F "file=@brief.pdf" \
+     --form-string "recipientLine1=Max Mustermann" \
+     …same fields as the preview…
+   ```
+
+   The response (`201`) has `id`, `status`, `warnings`, `costCoins`, `pages`. Report ID and status, mention
+   `warnings`.
+
+5. **Status.** `GET /api/v1/letters/{id}` for one letter (status, tracking, events), `GET /api/v1/letters`
    with `search`, `status`, `skip`, `take` (max. 100) to find letters. Status values as in `SKILL.md`.
 
 ## Idempotency and retries

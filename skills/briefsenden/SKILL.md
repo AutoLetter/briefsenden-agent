@@ -41,6 +41,7 @@ and do not repeat everything it shows.
 ## Sending a letter
 
 1. **Get the PDF.** A public HTTPS URL (`pdfUrl`) or the file as Base64 (`pdfBase64`), A4, at most 20 MB.
+   In ChatGPT, pass a PDF the user uploaded in the chat as `pdfFile`; ChatGPT fills in the file reference.
    No PDF yet? Write one with the `brief-pdf` skill. Other page sizes only with `fitToA4: true`.
    To find out what is in a PDF (pages, size, address, content), use PDF tools: a PDF skill or viewer of the
    host, `pdftoppm`, PyMuPDF or pypdf, installed if missing. Never read a PDF as Base64 or raw bytes into the
