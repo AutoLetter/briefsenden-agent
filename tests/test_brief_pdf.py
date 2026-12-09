@@ -118,5 +118,55 @@ class LayoutTests(unittest.TestCase):
             bp.render(letter, Path(tmp) / "x.pdf")
 
 
+class BodyBlockTests(unittest.TestCase):
+    def test_wrapRich_boldParts_splitIntoRuns(self):
+        lines = bp.wrap_rich("Betrag **993,00 €** bis **heute**.", "Inter", "Inter-Bold", 10.5, 165)
+
+        self.assertEqual(lines, [[("Betrag ", "Inter"), ("993,00 €", "Inter-Bold"), (" bis ", "Inter"),
+                                  ("heute", "Inter-Bold"), (".", "Inter")]])
+
+    def test_wrapRich_unbalancedBold_raises(self):
+        with self.assertRaises(ValueError):
+            bp.wrap_rich("**offen", "Inter", "Inter-Bold", 10.5, 165)
+
+    def test_layout_table_rightAlignsAmountsAndDrawsRules(self):
+        table = {"columns": ["Leistung", "Betrag"], "rows": [["Anstrich", "775,00 €"], ["Material", "38,00 €"]],
+                 "total": ["Summe", "813,00 €"]}
+        letter = dict(EXAMPLE, body=["Wir berechnen:", {"table": table}])
+
+        lines, rules = bp.layout_with_rules(letter)
+
+        amounts = [ln for ln in lines if ln.text.endswith("€")]
+        self.assertEqual(len({round(ln.x + bp.width_mm(ln.text, ln.font, ln.size), 1) for ln in amounts}), 1)
+        self.assertEqual(len(rules), 3)  # under header and each row, none under the total
+
+    def test_layout_listsAndHeading_indentItems(self):
+        letter = dict(EXAMPLE, body=[{"heading": "Punkte"}, {"bullets": ["eins", "zwei"]}, {"numbered": ["a"]}])
+
+        lines = bp.layout(letter)
+
+        self.assertEqual([ln.x for ln in lines if ln.text in ("eins", "zwei", "a")], [bp.LEFT + bp.LIST_INDENT] * 3)
+        self.assertEqual([ln.text for ln in lines if ln.x == bp.LEFT and ln.text in ("•", "1.")], ["•", "•", "1."])
+
+    def test_layout_unknownBlock_raises(self):
+        with self.assertRaises(ValueError):
+            bp.layout(dict(EXAMPLE, body=[{"quote": "x"}]))
+
+    def test_fontsFor_times_usesStandardFont(self):
+        self.assertEqual(bp.fonts_for(dict(EXAMPLE, font="Times")), ("Times-Roman", "Times-Bold"))
+
+    def test_render_enclosureFile_appendsPagesAndListsIt(self):
+        enclosure = {"title": "Kopie des Bescheids", "file": str(ROOT / "review" / "example-letter.pdf")}
+        letter = dict(EXAMPLE, enclosures=[enclosure])
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "brief.pdf"
+
+            pages = bp.render(letter, out)
+
+            self.assertEqual(pages, 2)
+            from pypdf import PdfReader
+            self.assertIn("Kopie des Bescheids", PdfReader(out).pages[0].extract_text())
+
+
 if __name__ == "__main__":
     unittest.main()

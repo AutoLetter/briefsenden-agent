@@ -11,7 +11,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install reportlab pypdf
+      - run: pip install reportlab pypdf pymupdf
       - run: python -m unittest discover tests -v
       - name: Manifeste sind gültiges JSON
         run: for f in plugin.json mcp.json .mcp.json .claude-plugin/*.json; do python -m json.tool "$f" > /dev/null || exit 1; done

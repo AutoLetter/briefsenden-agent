@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import io
 import json
 import re
 import sys
@@ -65,7 +66,9 @@ LOGO_MAX_W, LOGO_MAX_H, LOGO_TOP = 50.0, 20.0, 12.0
 QR_MIN_MM, QR_MAX_MM, QR_DEFAULT_MM = 15.0, 50.0, 22.0
 
 BODY_SIZE, BODY_LEADING = 10.5, 5.0
-TEXT, MUTED, DEFAULT_ACCENT = "#111827", "#4B5563", "#1F2937"
+LIST_INDENT = 5.0
+TABLE_SIZE, TABLE_LEADING, TABLE_ROW_GAP, CELL_PAD = 9.5, 4.4, 4.0, 3.0
+TEXT, MUTED, LIGHT, DEFAULT_ACCENT = "#111827", "#4B5563", "#D1D5DB", "#1F2937"
 
 # Placeholders briefsenden.com replaces per recipient (mail merge, see ../references/serienbrief.md)
 PLACEHOLDERS = {
@@ -198,9 +201,71 @@ def wrap(text: str, font: str, size: float, max_mm: float) -> list[str]:
     return result
 
 
+def wrap_rich(text: str, regular: str, bold: str, size: float, max_mm: float) -> list[list[tuple[str, str]]]:
+    """Wrap a paragraph in which **parts** are bold. Each line is a list of (text, font) runs."""
+    if "**" not in text:
+        return [[(line, regular)] if line else [] for line in wrap(text, regular, size, max_mm)]
+    space, result = width_mm(" ", regular, size), []
+    for source in text.split("\n"):
+        if source.count("**") % 2:
+            raise ValueError(f"Unbalanced ** in {source!r}: bold parts need a closing **.")
+        words, word = [], []  # a word is a list of runs: "**Nr.** 4711:" has bold and regular parts
+        for i, part in enumerate(source.split("**")):
+            for k, piece in enumerate(part.split(" ")):
+                if k and word:
+                    words.append(word)
+                    word = []
+                if piece:
+                    word.append((piece, bold if i % 2 else regular))
+        if word:
+            words.append(word)
+        lines, current, used = [], [], 0.0
+        for word in words:
+            w = sum(width_mm(t, f, size) for t, f in word)
+            if current and used + space + w > max_mm:
+                lines.append(current)
+                current, used = [], 0.0
+            if current:  # a space inside a bold part stays bold
+                current.append((" ", current[-1][1] if current[-1][1] == word[0][1] else regular))
+                used += space
+            current += word
+            used += w
+        lines.append(current)
+        for line in lines:  # merge neighbouring runs of the same font
+            merged: list[tuple[str, str]] = []
+            for t, f in line:
+                if merged and merged[-1][1] == f:
+                    merged[-1] = (merged[-1][0] + t, f)
+                else:
+                    merged.append((t, f))
+            result.append(merged)
+    return result
+
+
+STANDARD_FONTS = {"helvetica": ("Helvetica", "Helvetica-Bold"), "times": ("Times-Roman", "Times-Bold")}
+
+
 def fonts_for(letter: dict) -> tuple[str, str]:
+    """Regular and bold font of the letter: Inter (default), "Helvetica", "Times" or {"regular", "bold"} TTF files."""
     placeholders(letter)  # validates them
-    return BODY_FONT, BOLD_FONT
+    font = letter.get("font", "Inter")
+    if isinstance(font, dict):
+        names = []
+        for key in ("regular", "bold"):
+            path = Path(font[key])
+            if path.stem not in pdfmetrics.getRegisteredFontNames():
+                try:
+                    pdfmetrics.registerFont(TTFont(path.stem, path))
+                except TTFError as error:
+                    raise ValueError(f"Font {path.name} cannot be embedded: {error}") from None
+            names.append(path.stem)
+        return names[0], names[1]
+    if font.lower() == "inter":
+        return BODY_FONT, BOLD_FONT
+    if font.lower() not in STANDARD_FONTS:
+        raise ValueError(f"Unknown font {font!r}: use \"Inter\", \"Helvetica\", \"Times\" or "
+                         "{\"regular\": \"file.ttf\", \"bold\": \"file-bold.ttf\"}.")
+    return STANDARD_FONTS[font.lower()]
 
 
 # Characters a replaced placeholder (names, salutations) may need. They go into the first subset of the font,
@@ -234,12 +299,14 @@ def logo_box(letter: dict) -> tuple[float, float, float, float] | None:
     return (RIGHT - w, LOGO_TOP, RIGHT, LOGO_TOP + h)
 
 
-def layout(letter: dict) -> list[Line]:
-    """Text lines of the letter: letterhead, address, info block, subject, body, closing, signature."""
+def layout_with_rules(letter: dict) -> tuple[list[Line], list[Shape]]:
+    """Text lines of the letter (letterhead, address, info block, subject, body, closing, signature) and the
+    rules of its tables."""
     sender, recipient = letter["sender"], letter.get("recipient")
     regular, bold = fonts_for(letter)
     accent = letter.get("accent", DEFAULT_ACCENT)
     out: list[Line] = []
+    rules: list[Shape] = []
 
     # Letterhead: name and contact lines on the left, optional logo on the right, rule below (y < 45 mm)
     address = " · ".join(p for p in (sender.get("street"), f"{sender.get('zip', '')} {sender.get('city', '')}".strip()) if p)
@@ -274,12 +341,59 @@ def layout(letter: dict) -> list[Line]:
     page, y = 1, SUBJECT_TOP + 4.0
     width = RIGHT - LEFT
 
-    def emit(text: str, font: str = regular, size: float = BODY_SIZE) -> None:
+    def new_page_if_full(height: float = 0.0) -> None:
         nonlocal page, y
-        if y > BODY_BOTTOM:
+        if y + height > BODY_BOTTOM:
             page, y = page + 1, FOLLOW_PAGE_TOP + 4.0
-        out.append(Line(text, LEFT, y, font, size, page))
+
+    def emit_runs(runs: list[tuple[str, str]], x: float = LEFT, marker: str = "", color: str = TEXT) -> None:
+        nonlocal y
+        new_page_if_full()
+        if marker:
+            out.append(Line(marker, LEFT, y, regular, BODY_SIZE, page, color))
+        for text, font in runs:
+            out.append(Line(text, x, y, font, BODY_SIZE, page, color))
+            x += width_mm(text, font, BODY_SIZE)
         y += BODY_LEADING
+
+    def emit(text: str, font: str = regular, color: str = TEXT) -> None:
+        emit_runs([(text, font)], color=color)
+
+    def table_row(row: list, font: str, widths: list[float], align: list[str], rule: tuple | None,
+                  header: list | None) -> None:
+        """One table row; on a page break the header row is repeated first."""
+        nonlocal y
+        last = len(widths) - 1
+        xs = [LEFT + sum(widths[:i]) for i in range(len(widths))]
+        inner = [widths[i] - (0 if i == last else CELL_PAD) for i in range(len(widths))]
+        cells = [wrap(str(c), font, TABLE_SIZE, inner[i]) for i, c in enumerate(row)]
+        height = max(len(c) for c in cells)
+        if y + (height - 1) * TABLE_LEADING > BODY_BOTTOM:
+            new_page_if_full(BODY_BOTTOM)
+            if header:
+                table_row(header, bold, widths, align, (0.6, TEXT), None)
+        for k in range(height):
+            for i, lines in enumerate(cells):
+                if k < len(lines) and lines[k]:
+                    right_aligned = align[i] == "right"
+                    x = xs[i] + inner[i] - width_mm(lines[k], font, TABLE_SIZE) if right_aligned else xs[i]
+                    out.append(Line(lines[k], x, y, font, TABLE_SIZE, page))
+            y += TABLE_LEADING
+        if rule:
+            rule_y = y - TABLE_LEADING + 2.0
+            rules.append(Shape("rule", page, LEFT, rule_y, LEFT + sum(widths), rule_y, {"width": rule[0], "color": rule[1]}))
+            y = rule_y + TABLE_ROW_GAP
+
+    def table_block(table: dict) -> None:
+        widths, align = table_columns(table, bold)
+        columns, rows, total = table["columns"], table.get("rows", []), table.get("total")
+        header_align = [a if rows else "left" for a in align]
+        table_row(columns, bold, widths, header_align, (0.6, TEXT), None)
+        for i, row in enumerate(rows):
+            closing_rule = (0.6, TEXT) if total and i == len(rows) - 1 else (0.25, LIGHT)
+            table_row(row, regular, widths, align, closing_rule, columns)
+        if total:
+            table_row(total, bold, widths, align, None, columns)
 
     if letter.get("subject"):
         for text in wrap(letter["subject"], bold, BODY_SIZE, width):
@@ -287,15 +401,73 @@ def layout(letter: dict) -> list[Line]:
         y += BODY_LEADING
     emit(letter.get("salutation", "Sehr geehrte Damen und Herren,"))
     y += BODY_LEADING * 0.6
-    for paragraph in letter["body"]:
-        for text in wrap(paragraph, regular, BODY_SIZE, width):
-            emit(text)
+    for block in letter["body"]:
+        if isinstance(block, str):
+            for runs in wrap_rich(block, regular, bold, BODY_SIZE, width):
+                emit_runs(runs)
+        elif "heading" in block:
+            y += BODY_LEADING * 0.3
+            new_page_if_full(BODY_LEADING * 1.5)  # keep a heading with the line after it
+            for text in wrap(block["heading"], bold, BODY_SIZE, width):
+                emit(text, bold, accent)
+            y -= BODY_LEADING * 0.6
+        elif "bullets" in block or "numbered" in block:
+            items = block.get("bullets") or block.get("numbered")
+            for i, item in enumerate(items, 1):
+                marker = "•" if "bullets" in block else f"{i}."
+                for j, runs in enumerate(wrap_rich(item, regular, bold, BODY_SIZE, width - LIST_INDENT)):
+                    emit_runs(runs, LEFT + LIST_INDENT, marker if j == 0 else "")
+                y += BODY_LEADING * 0.2
+            y -= BODY_LEADING * 0.2
+        elif "table" in block:
+            table_block(block["table"])
+        else:
+            raise ValueError(f"Unknown body block {block!r}: use a string, heading, bullets, numbered or table.")
         y += BODY_LEADING * 0.6
     y += BODY_LEADING * 0.4
     emit(letter.get("closing", "Mit freundlichen Grüßen"))
     y += BODY_LEADING * 3  # room for a handwritten signature
     emit(letter.get("signature", sender.get("name", "")))
-    return out
+
+    if enclosures := letter.get("enclosures"):  # DIN 5008: "Anlage(n)" below the signature
+        y += BODY_LEADING
+        de = letter.get("language", "de") == "de"
+        label = ("Anlage" if de else "Enclosure") + ("" if len(enclosures) == 1 else ("n" if de else "s"))
+        emit(label, bold)
+        for item in enclosures:
+            for text in wrap(item if isinstance(item, str) else item["title"], regular, BODY_SIZE, width):
+                emit(text)
+    return out, rules
+
+
+def layout(letter: dict) -> list[Line]:
+    """Text lines of the letter: letterhead, address, info block, subject, body, closing, signature."""
+    return layout_with_rules(letter)[0]
+
+
+def numeric(text: str) -> bool:
+    """Amounts, quantities, percentages: right-aligned in tables."""
+    return bool(re.fullmatch(r"[-+–]?\s*[\d.,\s]*\d[\d.,\s]*\s*(€|EUR|%|Stk\.?|h|kg|m²|m|Std\.?)?", text.strip()))
+
+
+def table_columns(table: dict, bold: str) -> tuple[list[float], list[str]]:
+    """Column widths in mm and alignment. Without `widths` the first column takes what the others leave."""
+    columns, rows, total = table["columns"], table.get("rows", []), table.get("total")
+    every = [columns] + rows + ([total] if total else [])
+    if any(len(row) != len(columns) for row in every):
+        raise ValueError(f"Table: every row and the total need {len(columns)} cells, like the columns {columns}.")
+    align = table.get("align") or [
+        "right" if i and any(str(r[i]).strip() for r in rows) and all(numeric(str(r[i])) for r in rows if str(r[i]).strip())
+        else "left" for i in range(len(columns))]
+    width = RIGHT - LEFT
+    widths = table.get("widths")
+    if not widths:
+        natural = [min(max(width_mm(str(r[i]), bold, TABLE_SIZE) for r in every) + CELL_PAD + 1, 60.0)
+                   for i in range(1, len(columns))]
+        widths = [width - sum(natural)] + natural if width - sum(natural) >= 35 else [width / len(columns)] * len(columns)
+    if len(widths) != len(columns) or sum(widths) > width + 0.1:
+        raise ValueError(f"Table: {len(columns)} widths of at most {width:.0f} mm in total needed, got {widths}.")
+    return [float(w) for w in widths], align
 
 
 def footer_lines(letter: dict, pages: int) -> list[Line]:
@@ -328,11 +500,12 @@ def forbidden_zones(page: int) -> list[tuple[float, float, float, float]]:
     return zones + [ADDRESS_FIELD] if page == 1 else zones
 
 
-def shapes(letter: dict, lines: list[Line]) -> list[Shape]:
+def shapes(letter: dict, lines: list[Line], table_rules: list[Shape] = ()) -> list[Shape]:
     """Rules, logo and QR codes. Raises if a QR code would cover text, other shapes or a restricted zone."""
     pages = max(line.page for line in lines)
     accent = letter.get("accent", DEFAULT_ACCENT)
     out = [Shape("rule", 1, LEFT, LETTERHEAD_RULE, RIGHT, LETTERHEAD_RULE, {"color": accent, "width": 0.8})]
+    out += table_rules
     if logo := logo_box(letter):
         out.append(Shape("logo", 1, *logo, {"path": letter["logo"]}))
     if letter.get("footer"):
@@ -361,7 +534,7 @@ def shapes(letter: dict, lines: list[Line]) -> list[Shape]:
 
 def check_glyphs(lines: list[Line]) -> None:
     for line in lines:
-        if line.font in (CORE_REGULAR, CORE_BOLD):
+        if not isinstance(pdfmetrics.getFont(line.font), TTFont):  # standard PDF font
             try:
                 line.text.encode("cp1252")
             except UnicodeEncodeError:
@@ -387,12 +560,13 @@ def report(lines: list[Line], letter: dict) -> str:
 
 
 def render(letter: dict, path: Path) -> int:
-    body = layout(letter)
+    """Write the letter, then append the PDF files of `enclosures`. Returns the total page count."""
+    body, table_rules = layout_with_rules(letter)
     pages = max(line.page for line in body)
     lines = body + footer_lines(letter, pages)
     print(report(body, letter), file=sys.stderr)  # before the checks: helps to place a QR code that was rejected
     check_glyphs(lines)
-    drawn = shapes(letter, lines)
+    drawn = shapes(letter, lines, table_rules)
     pdf = canvas.Canvas(str(path), pagesize=A4, pageCompression=1)
     if placeholders(letter):  # template: embed the whole font, see embed_full_font
         for font_name in {line.font for line in lines}:
@@ -421,7 +595,28 @@ def render(letter: dict, path: Path) -> int:
             pdf.drawString(line.x * mm, (PAGE_H_MM - line.baseline) * mm, line.text)
         pdf.showPage()
     pdf.save()
-    return pages
+    return pages + append_enclosures(letter, path)
+
+
+def append_enclosures(letter: dict, path: Path) -> int:
+    """Append enclosures that have a `file` (PDF) behind the letter. Returns the number of pages added."""
+    files = [Path(e["file"]) for e in letter.get("enclosures", []) if isinstance(e, dict) and e.get("file")]
+    if not files:
+        return 0
+    from pypdf import PdfReader, PdfWriter  # only needed for enclosures: pip install pypdf
+
+    writer, added = PdfWriter(clone_from=io.BytesIO(path.read_bytes())), 0  # path is overwritten below
+    for file in files:
+        for page in PdfReader(file).pages:
+            w, h = float(page.mediabox.width) / mm, float(page.mediabox.height) / mm
+            if abs(w - PAGE_W_MM) > 1 or abs(h - PAGE_H_MM) > 1:
+                print(f"note: {file.name} has a {w:.0f} x {h:.0f} mm page, not A4: send with fitToA4: true",
+                      file=sys.stderr)
+            writer.add_page(page)
+            added += 1
+    with path.open("wb") as out:
+        writer.write(out)
+    return added
 
 
 def main() -> int:
@@ -433,8 +628,14 @@ def main() -> int:
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")  # letter text in messages, also on Windows consoles
     try:
         letter = json.loads(args.input.read_text(encoding="utf-8"))
-        if letter.get("logo"):  # relative to the JSON file
-            letter["logo"] = str((args.input.parent / letter["logo"]).resolve())
+        here = args.input.parent  # file paths in the JSON are relative to it
+        if letter.get("logo"):
+            letter["logo"] = str((here / letter["logo"]).resolve())
+        if isinstance(letter.get("font"), dict):
+            letter["font"] = {k: str((here / v).resolve()) for k, v in letter["font"].items()}
+        for enclosure in letter.get("enclosures", []):
+            if isinstance(enclosure, dict) and enclosure.get("file"):
+                enclosure["file"] = str((here / enclosure["file"]).resolve())
         pages = render(letter, args.output)
     except (KeyError, ValueError, OSError) as error:
         print(f"error: {error}", file=sys.stderr)
