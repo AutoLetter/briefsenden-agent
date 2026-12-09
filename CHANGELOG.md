@@ -3,6 +3,33 @@
 Versionen nach [SemVer](https://semver.org/lang/de/). Der Abschnitt der jeweiligen Version ist der Text des
 GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.json`.
 
+## 1.2.0
+
+- Skill `briefsenden`: Ablauf von der Anfrage bis zum Status. Holt Absender, Guthaben und Adressbuch selbst,
+  fragt Fehlendes in einer Runde mit Antwortvorschlägen (Empfehlung zuerst), zeigt vor der Bestätigung eine
+  Versandübersicht mit Preis und Auswahl (senden, Testbrief, ändern, abbrechen), ruft nach dem Versand
+  `get_letter` auf und nennt Status, Link zur Briefseite (ansehen, herunterladen, drucken) und passende nächste
+  Schritte. Status als Tabelle und Zeitleiste mit DHL-Sendungsverfolgung bei Einschreiben, Problemfälle mit
+  Lösung, Serverhinweise in der Sprache des Nutzers. Neue Referenz `references/presentation.md`.
+- Skill `briefsenden`: korrigiert, dass nur `preview_letter` eine Karte zeigt; `get_letter` und `list_letters`
+  stellt der Agent selbst dar.
+- Skill `brief-pdf`: Vorgehen je Dokumentart, Übergabe mit Vorschaubild und Link, Änderungswünsche auf dem
+  gespeicherten JSON ohne erneutes Fragen. Neue Referenz `references/design.md` (Gestaltung nach Anlass, Wünsche
+  in Worten, freie Dokumente).
+- `brief_pdf.py`: Überschriften, Aufzählungen, nummerierte Listen, Tabellen mit Summe (Beträge rechtsbündig,
+  Kopf auf Folgeseiten wiederholt), `**fett**` in Absätzen, Schrift Inter, Helvetica, Times oder eigene TTF,
+  Anlagen mit angehängten PDFs; Grußformel und Unterschrift bleiben auf einer Seite.
+- Neues Skript `check_pdf.py`: prüft jedes PDF gegen Freimachungszone, Rand, linken Streifen und Adressfeld,
+  liest die Anschrift im Fenster und rendert Seitenbilder mit eingezeichneten Zonen. Braucht PyMuPDF.
+- Review-Testfall Versand: Absender aus `list_sender_profiles`, nach `send_letter` folgt `get_letter`.
+- Skill `briefsenden`: Preise zuerst in Euro („ca. 4,90 € (490 Coins)“); mit dem Auswahl-Tool des Hosts werden
+  die Antwortmöglichkeiten nicht zusätzlich als Liste wiederholt.
+- `brief_pdf.py`: zwei Leerzeilen zwischen Betreff und Anrede (DIN 5008); kurze einseitige Briefe bekommen mehr
+  Abstand, statt oben auf der Seite zu enden. Skill `brief-pdf`: Kennnummern, Beträge und Fristen fett im Text;
+  Dokumente, die nicht per Post gehen (Aushang, Flyer), ohne Prüfung der Postzonen.
+- Skill `briefsenden`: in ChatGPT hochgeladene PDFs gehen als `pdfFile` an den Server. REST-Referenz mit
+  Vorschau (`POST /letters/preview`) und Versand als Multipart über `POST /letters`.
+
 ## 1.1.2
 
 - Plugin-Eintrag (`plugin.json`): Adressbuch und Absenderprofile als Fähigkeit, in den Beschreibungen und

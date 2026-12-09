@@ -21,32 +21,42 @@ Die Tools selbst kommen vom MCP-Server `https://www.briefsenden.com/mcp` aus dem
 
 ### Was am Haupt-Repo hängt
 
-- **Adressfeld:** `skills/brief-pdf/scripts/brief_pdf.py`, `references/layout.md` und `tests/test_brief_pdf.py`
+- **Adressfeld:** `skills/brief-pdf/scripts/brief_pdf.py`, `scripts/check_pdf.py`, `references/layout.md` und
+  `tests/test_brief_pdf.py`
   bilden `DhlRestrictedZones` und `AddressWindowPositions` nach (Sichtfenster 23–103 × 45–90 mm, Freimachungszone
   23–108 × 50,5–69 mm, Empfänger ab 70 mm bei x = 25 mm, Rand 2,05 mm, linker Streifen 12 mm ab 90 mm).
-  Ändern sich die Maße dort, alle drei Dateien gemeinsam anpassen.
+  Ändern sich die Maße dort, alle vier Dateien gemeinsam anpassen.
 - **Tools, Parameter, Status:** `skills/briefsenden/SKILL.md` und die Review-Testfälle in `plugin.json` nennen
   `McpTools` und `LetterStatus`. Neue Tools oder umbenannte Parameter hier nachziehen. Review-Testfälle nennen
   in `tools_triggered` nur MCP-Tools.
 - **Nur MCP:** Die Skills machen keine REST-Aufrufe, die kein MCP-Tool auch kann. `references/rest-api.md`
   (Versand per curl ohne MCP) deckt nur Guthaben, Preis, Versand und Status ab. Serienbriefe und Webhooks haben
   kein MCP-Tool; die Skills verweisen dafür auf die Weboberfläche.
-- **Platzhalter und CSV:** `skills/brief-pdf/references/serienbrief.md` und `PLACEHOLDERS` in `brief_pdf.py`
+- **Platzhalter und CSV:** `skills/brief-pdf/references/serienbrief.md` und `PLACEHOLDERS` in `brief_pdf.py` und
+  `check_pdf.py`
   folgen `GreetingRules`/`GreetingService` (Backend) und `CSV_TEMPLATE_HEADERS`/`ALIAS_MAP` in
   `briefversand-frontend/src/utils/csvParser.ts`.
 - **Schrift:** `skills/brief-pdf/assets/fonts/` enthält Inter (SIL Open Font License, `OFL.txt`) für alles außer
   dem Adressfeld; das Adressfeld bleibt Helvetica, weil `PdfAddressExtractor` es liest.
+- **Links:** `skills/briefsenden/SKILL.md` (Abschnitt „Links“) und `references/presentation.md` bauen Links selbst,
+  kein Tool liefert URLs: Briefseite `/dashboard/briefe/{id}` (Vorschau, PDF-Download, Stornieren solange wartend),
+  `/dashboard/briefe`, `/dashboard/adressbuch`, `/dashboard/absenderprofile`, `/dashboard/senden?modus=serie`,
+  `/dashboard/einstellungen/testmodus` (Router `briefversand-frontend/src/router/index.ts`) und die
+  DHL-Sendungsverfolgung mit `trackingNumber` wie `TrackingNumber.vue`. Nie die Guthabenseite verlinken (§ 5.1).
 - **OAuth:** `mcp.json` nennt `/api/oauth/authorize`, `/api/oauth/token`, `/api/oauth/register`.
 
 ## UI-Elemente
 
-In ChatGPT und Claude (Standard MCP Apps) zeigen `preview_letter`, `get_letter` und `list_letters` Karten:
-Versandkarte mit Druckvorschau und Button „Jetzt senden“ bzw. „Als Testbrief senden“, Statuszeitleiste, Briefliste.
+In ChatGPT und Claude (Standard MCP Apps) zeigt nur `preview_letter` eine Karte: Versandkarte mit Druckvorschau und
+Button „Jetzt senden“ bzw. „Als Testbrief senden“. Status- und Listenkarte für `get_letter`/`list_letters` sind
+zurückgestellt (Issue #590); bis dahin stellen die Skills Status selbst als Text und Tabelle dar
+(`skills/briefsenden/references/presentation.md`). Kommt eine Karte dazu, den Skill-Abschnitt „The preview card“
+anpassen, damit Text und Karte sich nicht doppeln.
 
 - **Quelle:** im Haupt-Repo unter `briefversand-frontend/libs/mcp-widgets`, gebaut nach
   `Briefversand/src/Briefversand.Api/McpWidgetHtml/*.html`.
 - **Auslieferung:** der MCP-Server liefert sie als `ui://briefsenden/{send-letter,letter-status,letter-list}-v1.html`
-  aus (MIME `text/html;profile=mcp-app`).
+  aus (MIME `text/html;profile=mcp-app`); heute nur `send-letter-v1.html`.
 - **Nicht in diesem Repo und nicht im ZIP.** Änderungen gehen mit dem Backend-Deploy live; OpenAI übernimmt sie per
   täglichem Scan, ein neues ZIP ist dafür nicht nötig.
 - Die Skills beschreiben nur, was die Karten auslösen (`previewId`, `test`), nicht ihr Aussehen.
@@ -54,7 +64,7 @@ Versandkarte mit Druckvorschau und Button „Jetzt senden“ bzw. „Als Testbri
 ## Lokal arbeiten
 
 ```bash
-pip install reportlab pypdf
+pip install reportlab pypdf pymupdf
 python -m unittest discover tests -v                     # Layout und Sperrzonen
 python skills/brief-pdf/scripts/brief_pdf.py skills/brief-pdf/assets/example-letter.json brief.pdf
 claude plugin validate .                                  # Claude-Code-Manifeste
