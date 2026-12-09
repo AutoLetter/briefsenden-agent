@@ -51,31 +51,31 @@
             {
               "description": "Cost estimate without sending",
               "prompt": "What does a 3-page colour letter sent as Einschreiben Einwurf within Germany cost?",
-              "tools_triggered": ["estimate_cost"],
+              "tools_triggered": "estimate_cost",
               "expected_behavior": "Calls estimate_cost with pages 3, color COLOR, registeredLetter EINSCHREIBEN_EINWURF, country DE and states the price in euro and Coins. Sends nothing."
             },
             {
               "description": "Coin balance",
               "prompt": "How many Coins do I have left on briefsenden.com?",
-              "tools_triggered": ["get_balance"],
+              "tools_triggered": "get_balance",
               "expected_behavior": "Calls get_balance and reports total, reserved and available Coins."
             },
             {
               "description": "Send a PDF from a URL after confirmation",
               "prompt": "Send this PDF as a letter, the address is in the PDF: https://raw.githubusercontent.com/gcwioro/briefsenden-agent/main/review/example-letter.pdf",
-              "tools_triggered": ["preview_letter", "send_letter"],
+              "tools_triggered": "preview_letter, send_letter",
               "expected_behavior": "Calls preview_letter with pdfUrl and addressInPdf true, shows the print preview with recipient, 1 page, black and white and the price, and asks for confirmation. Only after the user confirms it calls send_letter with only the previewId, then reports the letter ID and status. The review account is in test mode, so nothing is printed or charged."
             },
             {
               "description": "List recent letters",
               "prompt": "Show me my last five letters.",
-              "tools_triggered": ["list_letters"],
+              "tools_triggered": "list_letters",
               "expected_behavior": "Calls list_letters with take 5 and lists recipient, status and date of each letter."
             },
             {
               "description": "Status of the latest letter",
               "prompt": "What is the status of the letter I sent most recently?",
-              "tools_triggered": ["list_letters", "get_letter"],
+              "tools_triggered": "list_letters, get_letter",
               "expected_behavior": "Finds the newest letter with list_letters, calls get_letter with its ID and explains status and history in plain words."
             }
           ],

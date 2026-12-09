@@ -38,6 +38,9 @@ def check() -> str:
     onboarding = load("plugin.json")["extensions"]["com.openai"]["onboardingSkill"]
     if not (ROOT / onboarding).is_file():
         sys.exit(f"error: onboardingSkill {onboarding} does not exist")
+    for case in load("plugin.json")["extensions"]["com.openai"]["review"]["test_cases"]["positive"]:
+        if not isinstance(case.get("tools_triggered"), str):  # ChatGPT rejects arrays: "a, b"
+            sys.exit(f"error: tools_triggered must be a string: {case.get('description')}")
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     if f"## {version}" not in changelog:
         sys.exit(f"error: CHANGELOG.md has no section '## {version}'")

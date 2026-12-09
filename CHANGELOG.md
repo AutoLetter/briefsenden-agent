@@ -8,6 +8,7 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
 - Plugin-Eintrag (`plugin.json`): Adressbuch und Absenderprofile als Fähigkeit, in den Beschreibungen und
   den Release-Notes. Die Tools dafür (`list_addresses`, `list_sender_profiles` …) sind live.
 - README: Adressbuch und Absenderprofile.
+- `review.test_cases`: `tools_triggered` als String (`"a, b"`) statt Array; der Import in ChatGPT lehnte das Array ab.
 
 ## 1.1.1
 
