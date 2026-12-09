@@ -140,6 +140,18 @@ class BodyBlockTests(unittest.TestCase):
         self.assertEqual(len({round(ln.x + bp.width_mm(ln.text, ln.font, ln.size), 1) for ln in amounts}), 1)
         self.assertEqual(len(rules), 3)  # under header and each row, none under the total
 
+    def test_layout_longTable_repeatsHeaderAndKeepsClosingWithSignature(self):
+        rows = [[f"Position {i}", f"{i},00 €"] for i in range(1, 61)]
+        letter = dict(EXAMPLE, body=[{"table": {"columns": ["Leistung", "Betrag"], "rows": rows}}])
+
+        lines = bp.layout(letter)
+
+        self.assertEqual([ln.page for ln in lines if ln.text == "Leistung"], [1, 2])
+        self.assertTrue(all(ln.baseline <= bp.BODY_BOTTOM + bp.BODY_LEADING for ln in lines))
+        closing = next(ln for ln in lines if ln.text == EXAMPLE["closing"])
+        signature = [ln for ln in lines if ln.text == EXAMPLE["signature"]][-1]  # first one is the letterhead
+        self.assertEqual(closing.page, signature.page)
+
     def test_layout_listsAndHeading_indentItems(self):
         letter = dict(EXAMPLE, body=[{"heading": "Punkte"}, {"bullets": ["eins", "zwei"]}, {"numbered": ["a"]}])
 

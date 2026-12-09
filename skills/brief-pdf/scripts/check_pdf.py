@@ -19,7 +19,10 @@ import re
 import sys
 from pathlib import Path
 
-import fitz  # PyMuPDF
+try:
+    import fitz  # PyMuPDF
+except ImportError:
+    sys.exit("error: PyMuPDF is missing: pip install pymupdf")
 
 MM = 72 / 25.4  # points per mm
 A4_W, A4_H = 210.0, 297.0

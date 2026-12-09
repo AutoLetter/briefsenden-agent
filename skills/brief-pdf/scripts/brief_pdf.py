@@ -425,6 +425,7 @@ def layout_with_rules(letter: dict) -> tuple[list[Line], list[Shape]]:
             raise ValueError(f"Unknown body block {block!r}: use a string, heading, bullets, numbered or table.")
         y += BODY_LEADING * 0.6
     y += BODY_LEADING * 0.4
+    new_page_if_full(BODY_LEADING * 4)  # closing and signature stay on one page
     emit(letter.get("closing", "Mit freundlichen Grüßen"))
     y += BODY_LEADING * 3  # room for a handwritten signature
     emit(letter.get("signature", sender.get("name", "")))
