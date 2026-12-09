@@ -70,7 +70,9 @@ Die CI (`.github/workflows/test.yml`) führt Tests und JSON-Prüfung bei jedem P
    ```
 6. **Release:** Der Workflow `.github/workflows/release.yml` läuft beim Tag. Er testet, prüft Tag gegen Version,
    baut `briefsenden-plugin-X.Y.Z.zip` und legt das GitHub-Release mit dem CHANGELOG-Abschnitt und dem ZIP an.
-7. **Verteilen:**
+7. **Skills-Index auf briefsenden.com:** Im Haupt-Repo `AGENT_SKILLS_SOURCE.ref` in
+   `briefversand-frontend/src/plugins/agent-skills.ts` auf den neuen Tag heben (PR).
+8. **Verteilen:**
    - **Claude Code, Agent Plugins, Skills:** lesen direkt aus dem Repo. Nutzer holen die neue Version mit
      `/plugin marketplace update briefsenden` bzw. erneutem `npx plugins add` / `npx skills add`.
    - **OpenAI-Verzeichnis:** Geänderte Texte, Logos oder Skills brauchen ein neues Review: das ZIP aus dem Release im
