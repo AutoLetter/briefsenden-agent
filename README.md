@@ -8,7 +8,9 @@ verschickt deinen Brief, auch als Einschreiben, in Farbe, beidseitig oder zu ein
 
 ## Was dein Agent damit kann
 
-- **Briefe versenden:** ein PDF als Brief verschicken, nachdem du Empfänger, Optionen und Preis bestätigt hast.
+- **Briefe versenden:** ein PDF als Brief verschicken, nachdem du die Druckvorschau mit Empfänger, Optionen und
+  Preis bestätigt hast.
+- **Kostenlos testen:** jeden Brief erst als Testbrief schicken. Er wird nicht gedruckt und kommt per E-Mail zu dir.
 - **Briefe schreiben:** Kündigung, Widerspruch, Anschreiben … als PDF nach DIN 5008, die Anschrift sitzt genau
   im Fenster des Umschlags.
 - **Kosten nennen:** Preis eines Briefs vorab, ohne etwas zu versenden.
@@ -83,7 +85,8 @@ Write letters and send them as real printed letters by post, straight from ChatG
 any other AI agent. [briefsenden.com](https://www.briefsenden.com) prints, envelopes and posts your letter, also
 as registered mail, in colour, duplex or at a scheduled time.
 
-Your agent can send PDFs as letters after you confirm recipient, options and price, write letters as DIN 5008
+Your agent shows a print preview with recipient, options and price and sends the letter after you confirm it,
+or sends a free test letter by e-mail first. It can also write letters as DIN 5008
 PDFs with the address placed in the envelope window, state the price beforehand and show your Coin balance and
 letter status. You need a [briefsenden.com account](https://www.briefsenden.com/en/register); switch on test mode
 in the dashboard to try it without printing or charging.

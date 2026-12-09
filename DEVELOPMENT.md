@@ -29,6 +29,19 @@ Die Tools selbst kommen vom MCP-Server `https://www.briefsenden.com/mcp` aus dem
   `McpTools` und `LetterStatus`. Neue Tools oder umbenannte Parameter hier nachziehen.
 - **OAuth:** `mcp.json` nennt `/api/oauth/authorize`, `/api/oauth/token`, `/api/oauth/register`.
 
+## UI-Elemente
+
+In ChatGPT und Claude (Standard MCP Apps) zeigen `preview_letter`, `get_letter` und `list_letters` Karten:
+Versandkarte mit Druckvorschau und Button „Jetzt senden“ bzw. „Als Testbrief senden“, Statuszeitleiste, Briefliste.
+
+- **Quelle:** im Haupt-Repo unter `briefversand-frontend/libs/mcp-widgets`, gebaut nach
+  `Briefversand/src/Briefversand.Api/McpWidgetHtml/*.html`.
+- **Auslieferung:** der MCP-Server liefert sie als `ui://briefsenden/{send-letter,letter-status,letter-list}-v1.html`
+  aus (MIME `text/html;profile=mcp-app`).
+- **Nicht in diesem Repo und nicht im ZIP.** Änderungen gehen mit dem Backend-Deploy live; OpenAI übernimmt sie per
+  täglichem Scan, ein neues ZIP ist dafür nicht nötig.
+- Die Skills beschreiben nur, was die Karten auslösen (`previewId`, `test`), nicht ihr Aussehen.
+
 ## Lokal arbeiten
 
 ```bash
