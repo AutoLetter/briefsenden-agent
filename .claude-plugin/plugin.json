@@ -9,5 +9,6 @@
   "homepage": "https://www.briefsenden.com/en/api-docs/mcp",
   "repository": "https://github.com/gcwioro/briefsenden-agent",
   "license": "MIT",
+  "privacyPolicyUrl": "https://www.briefsenden.com/datenschutz",
   "keywords": ["letter", "post", "pdf", "din-5008", "einschreiben"]
 }
