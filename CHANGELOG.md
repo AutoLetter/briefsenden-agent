@@ -3,6 +3,15 @@
 Versionen nach [SemVer](https://semver.org/lang/de/). Der Abschnitt der jeweiligen Version ist der Text des
 GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.json`.
 
+## 1.3.0
+
+- Skill `briefsenden`: `preview_letter` bekommt `agent` mit dem Produktnamen des Assistenten, REST-Aufrufe den
+  Header `X-Briefsenden-Agent`. briefsenden.com zeigt den Agenten als Quelle des Briefs (ChatGPT, Claude,
+  Codex, Gemini, sonst KI-Agent).
+- Claude Code (`.mcp.json`): sendet `X-Briefsenden-Agent: claude` an den MCP-Server.
+- Skill `brief-pdf`: Beschreibung auf Zweck und Auslöser gekürzt (546 statt 1190 Zeichen, Grenze 1024). Die
+  Funktionen stehen im Skill selbst und in `references/`, die der Agent erst nach der Aktivierung liest.
+
 ## 1.2.0
 
 - Skill `briefsenden`: Ablauf von der Anfrage bis zum Status. Holt Absender, Guthaben und Adressbuch selbst,

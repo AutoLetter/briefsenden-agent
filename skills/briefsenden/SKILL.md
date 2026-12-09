@@ -139,7 +139,8 @@ Deadlines: if the letter must arrive by a date, say until when it has to go out 
 
 ### 3. Preview
 
-Call `preview_letter` with the document, recipient, sender and option fields.
+Call `preview_letter` with the document, recipient, sender and option fields, plus `agent` with your product
+name (`ChatGPT`, `Claude`, `Codex`, `Gemini`, or your own name): the user sees it as the source of the letter.
 
 - `errors` (English free text): explain and fix them before anything else (see "Problems" below). Without a
   `previewId` nothing can be sent.
