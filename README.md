@@ -1,22 +1,28 @@
 # briefsenden.com für KI-Agenten
 
-Plugin und Skills für [briefsenden.com](https://www.briefsenden.com): Briefe als PDF nach DIN 5008 schreiben
-und als echte, gedruckte Briefe per Post verschicken, direkt aus ChatGPT, Claude, Codex,
-Cursor oder jedem anderen Agenten mit Skills und MCP.
+Briefe schreiben und als echte, gedruckte Briefe per Post verschicken, direkt aus ChatGPT, Claude, Codex,
+Cursor oder jedem anderen KI-Agenten. [briefsenden.com](https://www.briefsenden.com) druckt, kuvertiert und
+verschickt deinen Brief, auch als Einschreiben, in Farbe, beidseitig oder zu einem geplanten Zeitpunkt.
 
 *English below.*
 
-| Teil | Was er tut |
-|------|------------|
-| `skills/briefsenden` | Versand über den MCP-Server von briefsenden.com: Kosten schätzen, Guthaben prüfen, nach Bestätigung senden, Status abfragen |
-| `skills/brief-pdf` | Brief nach DIN 5008 als A4-PDF, die Anschrift sitzt genau im Fenster des Umschlags (Skript `scripts/brief_pdf.py` oder Maße in `references/layout.md`) |
-| `mcp.json`, `.mcp.json` | MCP-Server `https://www.briefsenden.com/mcp`, Anmeldung per OAuth im Browser |
+## Was dein Agent damit kann
 
-Du brauchst ein Konto auf briefsenden.com. Bezahlt wird mit Coins aus deinem Guthaben, jeder Brief geht erst
-nach deiner Bestätigung raus. Zum Ausprobieren im Dashboard den Testmodus einschalten: Dann wird nichts
-gedruckt und nichts abgebucht.
+- **Briefe versenden:** ein PDF als Brief verschicken, nachdem du Empfänger, Optionen und Preis bestätigt hast.
+- **Briefe schreiben:** Kündigung, Widerspruch, Anschreiben … als PDF nach DIN 5008, die Anschrift sitzt genau
+  im Fenster des Umschlags.
+- **Kosten nennen:** Preis eines Briefs vorab, ohne etwas zu versenden.
+- **Guthaben und Status:** Coin-Guthaben und den Status deiner Briefe abfragen.
+
+Du brauchst ein [Konto auf briefsenden.com](https://www.briefsenden.com/register). Bezahlt wird mit Coins aus
+deinem Guthaben. **Zum Ausprobieren** schaltest du im Dashboard den Testmodus ein: Dann wird nichts gedruckt und
+nichts abgebucht.
 
 ## Installation
+
+**ChatGPT:** Das Plugin im OpenAI-Verzeichnis ist in Vorbereitung. Bis dahin unter
+[chatgpt.com/plugins](https://chatgpt.com/plugins) → „Add custom MCP server“ die Adresse
+`https://www.briefsenden.com/mcp` eintragen und bei briefsenden.com anmelden.
 
 **Claude Code**
 
@@ -27,63 +33,62 @@ gedruckt und nichts abgebucht.
 
 Danach `/mcp` öffnen und bei `briefsenden` anmelden.
 
-**Codex, Cursor, ChatGPT-Desktop und andere Agenten mit [Agent Plugins](https://agent-plugins.org)**
+**Claude.ai und Claude Desktop:** Einstellungen → Connectors → eigenen Connector mit der Adresse
+`https://www.briefsenden.com/mcp` hinzufügen.
+
+**Codex, Cursor und andere Agenten mit [Agent Plugins](https://agent-plugins.org)**
 
 ```bash
 npx plugins add gcwioro/briefsenden-agent
 ```
 
-**Nur die Skills** (Claude Code, Codex, Cursor, Gemini CLI, GitHub Copilot u. a.)
+**Nur die Skills** (für Agenten mit Agent Skills, z. B. Gemini CLI oder GitHub Copilot)
 
 ```bash
 npx skills add gcwioro/briefsenden-agent
 ```
 
-Den MCP-Server dann einmal im Agenten eintragen: Typ Streamable HTTP, URL `https://www.briefsenden.com/mcp`,
-Anmeldung per OAuth. Ohne OAuth geht auch ein API-Key aus dem Dashboard im Header `X-Api-Key`
-(`bv_live_…` oder `bv_test_…`).
+Dann den MCP-Server im Agenten eintragen: Streamable HTTP, Adresse `https://www.briefsenden.com/mcp`, Anmeldung
+per OAuth. Alternativ ein API-Key aus dem Dashboard im Header `X-Api-Key`.
 
-**Claude.ai und Claude Desktop:** unter Einstellungen → Connectors einen eigenen Connector mit der URL
-`https://www.briefsenden.com/mcp` anlegen. Die Skills als ZIP je Ordner unter `skills/` hochladen.
+Alle Tools und Parameter: [briefsenden.com/api-schnittstelle/mcp](https://www.briefsenden.com/api-schnittstelle/mcp).
 
-**ChatGPT:** Das offizielle Plugin für das OpenAI-Verzeichnis ist in Vorbereitung. Bis dahin unter
-[chatgpt.com/plugins](https://chatgpt.com/plugins) → „Add custom MCP server“ die URL eintragen.
+## Beispiele
 
-Anleitung mit allen Werkzeugen: [briefsenden.com/api-schnittstelle/mcp](https://www.briefsenden.com/api-schnittstelle/mcp).
+- „Was kostet ein Brief mit 3 Seiten in Farbe als Einschreiben?“
+- „Schreib eine Kündigung für meinen Handyvertrag und schick sie ab.“
+- „Wie ist der Status meiner letzten Briefe?“
 
-## PDF ohne Agent erzeugen
+Jeder Brief geht erst nach deiner Bestätigung raus.
 
-```bash
-pip install reportlab
-python skills/brief-pdf/scripts/brief_pdf.py skills/brief-pdf/assets/example-letter.json brief.pdf
-```
+## Hilfe und Datenschutz
 
-## Entwicklung
-
-```bash
-pip install reportlab pypdf
-python -m unittest discover tests -v
-```
-
-Die Tests prüfen, dass das Skript Sperrzonen, Freimachungszone und Anschriftfeld einhält. Die Maße stammen
-aus der Versand-Pipeline von briefsenden.com; ändern sie sich dort, hier `brief_pdf.py`, `layout.md` und
-die Tests gemeinsam anpassen. Veröffentlichung und Verzeichnisse: [docs/veroeffentlichung.md](docs/veroeffentlichung.md).
+- Hilfe: [briefsenden.com/kontakt](https://www.briefsenden.com/kontakt)
+- Datenschutz: [briefsenden.com/datenschutz](https://www.briefsenden.com/datenschutz)
+- AGB: [briefsenden.com/agb](https://www.briefsenden.com/agb)
 
 ---
 
 ## English
 
-Plugin and skills for [briefsenden.com](https://www.briefsenden.com): write letters as DIN 5008 PDFs and send
-them as real printed letters by post from ChatGPT, Claude, Codex, Cursor or any agent with skills
-and MCP. You need a briefsenden.com account; letters are paid with Coins and sent only after you confirm.
+Write letters and send them as real printed letters by post, straight from ChatGPT, Claude, Codex, Cursor or
+any other AI agent. [briefsenden.com](https://www.briefsenden.com) prints, envelopes and posts your letter, also
+as registered mail, in colour, duplex or at a scheduled time.
 
+Your agent can send PDFs as letters after you confirm recipient, options and price, write letters as DIN 5008
+PDFs with the address placed in the envelope window, state the price beforehand and show your Coin balance and
+letter status. You need a [briefsenden.com account](https://www.briefsenden.com/en/register); switch on test mode
+in the dashboard to try it without printing or charging.
+
+- ChatGPT: [chatgpt.com/plugins](https://chatgpt.com/plugins) → "Add custom MCP server" → `https://www.briefsenden.com/mcp`
 - Claude Code: `/plugin marketplace add gcwioro/briefsenden-agent`, then `/plugin install briefsenden@briefsenden`
-- Agent Plugins (Codex, Cursor, ChatGPT desktop …): `npx plugins add gcwioro/briefsenden-agent`
-- Skills only: `npx skills add gcwioro/briefsenden-agent`, plus the MCP server
-  `https://www.briefsenden.com/mcp` (Streamable HTTP, OAuth)
+- Claude.ai / Claude Desktop: Settings → Connectors → custom connector `https://www.briefsenden.com/mcp`
+- Codex, Cursor and other Agent Plugins clients: `npx plugins add gcwioro/briefsenden-agent`
+- Skills only: `npx skills add gcwioro/briefsenden-agent`, plus the MCP server `https://www.briefsenden.com/mcp`
 
-Docs: [briefsenden.com/en/api-docs/mcp](https://www.briefsenden.com/en/api-docs/mcp).
+Docs: [briefsenden.com/en/api-docs/mcp](https://www.briefsenden.com/en/api-docs/mcp) ·
+Support: [briefsenden.com/en/contact](https://www.briefsenden.com/en/contact)
 
-## Lizenz
+---
 
-MIT, siehe [LICENSE](LICENSE).
+Für Entwickler: [DEVELOPMENT.md](DEVELOPMENT.md) · Lizenz: MIT ([LICENSE](LICENSE))

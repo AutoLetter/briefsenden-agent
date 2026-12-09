@@ -1,0 +1,134 @@
+# Entwicklung, Packen und Veröffentlichen
+
+Für Entwickler von briefsenden.com. Kunden lesen die [README](README.md).
+
+## Aufbau
+
+Ein Repo, ein Satz Skills, mehrere Manifeste:
+
+| Datei | Für |
+|-------|-----|
+| `plugin.json` + `mcp.json` | [Agent Plugins 1.0](https://agent-plugins.org) (ChatGPT, Codex, Cursor, `npx plugins`). `extensions.com.openai` ist der Eintrag im OpenAI-Plugin-Verzeichnis (Texte, Logos, URLs, Review-Testfälle, Übersetzungen) |
+| `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json`, `.mcp.json` | Claude Code (eigenes Format, liest `plugin.json` nicht) |
+| `skills/*/SKILL.md` | Agent Skills; alle Formate lesen sie aus `skills/` |
+| `assets/` | Logo für Verzeichnisse und ChatGPT |
+| `scripts/package.py` | prüft die Manifeste und baut das ZIP für OpenAI |
+| `review/` | Dateien für das OpenAI-Review (Beispiel-PDF der Testfälle), nicht im ZIP |
+| `tests/` | Tests für `brief_pdf.py` |
+
+Die Tools selbst kommen vom MCP-Server `https://www.briefsenden.com/mcp` aus dem privaten Haupt-Repo
+(`McpEndpoints`, Doku dort in `docs/agent-plugin.md`). Dieses Repo enthält keinen Server-Code.
+
+### Was am Haupt-Repo hängt
+
+- **Adressfeld:** `skills/brief-pdf/scripts/brief_pdf.py`, `references/layout.md` und `tests/test_brief_pdf.py`
+  bilden `DhlRestrictedZones` und `AddressWindowPositions` nach (Sichtfenster 23–103 × 45–90 mm, Freimachungszone
+  23–108 × 50,5–69 mm, Empfänger ab 70 mm bei x = 25 mm, Rand 2,05 mm, linker Streifen 12 mm ab 90 mm).
+  Ändern sich die Maße dort, alle drei Dateien gemeinsam anpassen.
+- **Tools, Parameter, Status:** `skills/briefsenden/SKILL.md` und die Review-Testfälle in `plugin.json` nennen
+  `McpTools` und `LetterStatus`. Neue Tools oder umbenannte Parameter hier nachziehen.
+- **OAuth:** `mcp.json` nennt `/api/oauth/authorize`, `/api/oauth/token`, `/api/oauth/register`.
+
+## Lokal arbeiten
+
+```bash
+pip install reportlab pypdf
+python -m unittest discover tests -v                     # Layout und Sperrzonen
+python skills/brief-pdf/scripts/brief_pdf.py skills/brief-pdf/assets/example-letter.json brief.pdf
+claude plugin validate .                                  # Claude-Code-Manifeste
+python scripts/package.py                                 # Manifeste prüfen, ZIP nach dist/
+```
+
+Die CI (`.github/workflows/test.yml`) führt Tests und JSON-Prüfung bei jedem Push und PR aus.
+
+### Plugin vor dem Release ausprobieren
+
+- **Claude Code:** `claude --plugin-dir .` startet mit dem Plugin aus dem Arbeitsordner; oder
+  `/plugin marketplace add ./` und `/plugin install briefsenden@briefsenden`.
+- **ChatGPT:** [chatgpt.com/plugins](https://chatgpt.com/plugins) → „+“ → „Add custom MCP server“ mit
+  `https://www.briefsenden.com/mcp`, OAuth, „Create as a plugin“. Im Work-Modus mit `@` auswählen. Skills und
+  Texte aus diesem Repo sieht ChatGPT erst nach dem Upload des ZIPs (Entwurf im Dashboard).
+- **Codex / ChatGPT-Desktop:** `codex plugin marketplace add ./` oder einen Eintrag in
+  `~/.agents/plugins/marketplace.json`, danach die App neu starten.
+- **Gegen den lokalen Server:** URL in einer Kopie von `.mcp.json` auf `http://localhost:8080/mcp` setzen (nicht
+  committen). Testkonten nur lokal oder im Testmodus, nie mit echten Empfängern.
+
+## Neue Version veröffentlichen
+
+1. **Änderungen** per PR auf `main`, CI grün.
+2. **Version heben** (SemVer) in `plugin.json` **und** `.claude-plugin/plugin.json` gleich:
+   Patch für Textkorrekturen, Minor für neue Skills oder Fähigkeiten, Major, wenn Nutzer etwas neu einrichten müssen.
+3. **`CHANGELOG.md`:** Abschnitt `## X.Y.Z` oben anlegen. `publication.release_notes` in `plugin.json` auf eine
+   kurze Zusammenfassung davon setzen.
+4. **Prüfen:** `python scripts/package.py` (gleiche Versionen, CHANGELOG-Abschnitt, gültiges JSON) und
+   `claude plugin validate .`.
+5. **Committen und taggen:**
+   ```bash
+   git commit -am "chore: Version X.Y.Z"
+   git tag vX.Y.Z
+   git push origin main vX.Y.Z
+   ```
+6. **Release:** Der Workflow `.github/workflows/release.yml` läuft beim Tag. Er testet, prüft Tag gegen Version,
+   baut `briefsenden-plugin-X.Y.Z.zip` und legt das GitHub-Release mit dem CHANGELOG-Abschnitt und dem ZIP an.
+7. **Verteilen:**
+   - **Claude Code, Agent Plugins, Skills:** lesen direkt aus dem Repo. Nutzer holen die neue Version mit
+     `/plugin marketplace update briefsenden` bzw. erneutem `npx plugins add` / `npx skills add`.
+   - **OpenAI-Verzeichnis:** Geänderte Texte, Logos oder Skills brauchen ein neues Review: das ZIP aus dem Release im
+     Dashboard als neue Version hochladen und einreichen (Schritte unten). Änderungen nur an Tools des MCP-Servers
+     übernimmt OpenAI ohne neues ZIP per täglichem Scan (im Dashboard auch „Rescan“).
+   - **Anthropic-Verzeichnis:** übernimmt Updates aus dem Repo; bei neuen Fähigkeiten die Beschreibung dort prüfen.
+
+## Packen
+
+`python scripts/package.py` baut `dist/briefsenden-plugin-<version>.zip` mit genau dem, was OpenAI liest:
+`plugin.json`, `mcp.json`, `skills/`, `assets/` (ohne `__pycache__`). Vorher bricht es ab, wenn die Versionen in den
+beiden Manifesten abweichen, der CHANGELOG-Abschnitt fehlt, `onboardingSkill` nicht existiert oder ein Manifest kein
+gültiges JSON ist. Zugangsdaten für das Review (`test_credentials`, `reviewer_instructions`) gehören nie ins ZIP,
+OpenAI lehnt sie dort ab.
+
+## Erstveröffentlichung im OpenAI-Plugin-Verzeichnis (ChatGPT und Codex)
+
+Doku: <https://developers.openai.com/plugins/deploy/submission>, Richtlinien:
+<https://developers.openai.com/plugins/plugin-guidelines>.
+
+1. **Organisation verifizieren** (platform.openai.com → Settings → Organization → General). Der Herausgeber muss zur
+   Verifizierung passen (`developerName`: AutoLetter GmbH). Einreichen dürfen Owner oder Mitglieder mit
+   `api.apps.write`.
+2. **Projekt mit Datenresidenz „Global“** wählen. Projekte mit EU-Residenz können keine Plugins mit MCP-Server
+   einreichen; die Residenz lässt sich nicht ändern, dann ein neues Projekt anlegen.
+3. **ZIP** aus dem GitHub-Release (oder `python scripts/package.py`) unter
+   [platform.openai.com/plugins](https://platform.openai.com/plugins) → „Upload new or existing plugin“ hochladen,
+   Fehler beheben, neu hochladen (`mcp_auth_incomplete` = Angaben unter `extensions.com.openai.auth` in `mcp.json`
+   unvollständig).
+4. **MCP verbinden:** Das Dashboard gibt ein Challenge-Token aus. Es muss als reiner Text (kein JSON) unter
+   `https://www.briefsenden.com/.well-known/openai-apps-challenge` liegen: im Haupt-Repo als
+   `briefversand-frontend/public/.well-known/openai-apps-challenge` committen, Frontend-Deploy abwarten. Danach
+   OAuth durchlaufen und den Tool-Scan abwarten.
+5. **Review-Details im Dashboard** (nie ins ZIP): Demo-Konto ohne 2FA, Magic-Link oder E-Mail-Code, mit
+   Beispielbriefen, im **Testmodus** (nichts wird gedruckt oder berechnet), Login-URL `https://www.briefsenden.com/login`.
+6. **Demo-Video** aufnehmen (Kosten schätzen, Bestätigung, Versand, Status) und als `review.demo_recording_url` in
+   `plugin.json` eintragen; dafür eine Patch-Version.
+7. Richtlinien-Bestätigungen abhaken, einreichen. Nach der Freigabe selbst veröffentlichen.
+
+Offen vor der ersten Einreichung:
+
+- `review.demo_recording_url` fehlt (Pflicht für Plugins mit MCP-Server).
+- Kommerz: `review.commerce` ist `true` mit Beschreibung. Ob das Ausgeben vorhandenen Guthabens als Kommerz zählt,
+  regeln die Richtlinien nicht; im Zweifel beim OpenAI-Support schriftlich klären. Plugin-Texte und Tool-Antworten
+  dürfen nie direkt auf eine Bezahlseite verlinken (§ 5.1).
+- `mcp.json` legt `extensions` an den Server, wie OpenAI es verlangt; das Schema von agent-plugins.org erlaubt dort
+  keine weiteren Felder. Scheitert ein anderer Client daran, meldet sich das beim Installieren.
+- Kategorie `Productivity` gegen die Liste im Dashboard prüfen.
+
+## Weitere Verzeichnisse
+
+| Verzeichnis | Weg |
+|-------------|-----|
+| Claude Code, eigener Marketplace | dieses Repo (`/plugin marketplace add gcwioro/briefsenden-agent`) |
+| Anthropic-Verzeichnis `claude-plugins-official` | Einreichung über das Formular von Anthropic (<https://docs.claude.com/en/docs/claude-code/plugin-marketplaces>) |
+| skills.sh (Vercel) | listet Skills, sobald sie per `npx skills add gcwioro/briefsenden-agent` installiert werden |
+| SkillsMP | durchsucht GitHub selbst nach `SKILL.md` |
+| Cursor Marketplace | Einreichung über cursor.com, Paket = dieses Repo (Agent Plugins) |
+| MCP Registry | `com.briefsenden/mcp`, im Haupt-Repo (`docs/mcp-registry/`, Workflow `mcp-registry.yml`) |
+
+ClawHub bewusst nicht (dort wurde über eine Malware-Kampagne berichtet).
