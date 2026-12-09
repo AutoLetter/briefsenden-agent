@@ -10,6 +10,13 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
 - Kostenloser Testbrief mit `test: true`: wird nicht gedruckt, kommt per E-Mail. Der Agent bietet ihn an, wenn das
   Guthaben nicht reicht.
 - Review-Testfall Versand: über Vorschau und `previewId`.
+- Skill `briefsenden`: Adressbuch und Absenderprofile über die neuen MCP-Tools, Einschreiben-Vorschlag bei
+  rechtlich relevanten Briefen, mehrere Empfänger mit einer Sammelbestätigung, Referenz für den Versand per
+  REST-API und curl ohne MCP-Server.
+- Skill `brief-pdf`: Postanschrift von Firmen, Behörden und Websites finden (Adressbuch, zweckgebundene
+  Adresse, Impressum) und zur Bestätigung vorschlagen; persönliche Anrede; Ton nach Anlass; modernes Layout mit
+  eingebetteter Schrift Inter, Akzentfarbe, Logo und Fußzeile; QR-Codes für Links; Serienbrief-Vorlagen mit
+  den Platzhaltern von briefsenden.com (`{{Anrede}}`, `{{Vorname}}` …) und CSV-Vorlage.
 
 ## 1.0.0
 

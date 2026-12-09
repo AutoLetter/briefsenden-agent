@@ -26,7 +26,16 @@ Die Tools selbst kommen vom MCP-Server `https://www.briefsenden.com/mcp` aus dem
   23–108 × 50,5–69 mm, Empfänger ab 70 mm bei x = 25 mm, Rand 2,05 mm, linker Streifen 12 mm ab 90 mm).
   Ändern sich die Maße dort, alle drei Dateien gemeinsam anpassen.
 - **Tools, Parameter, Status:** `skills/briefsenden/SKILL.md` und die Review-Testfälle in `plugin.json` nennen
-  `McpTools` und `LetterStatus`. Neue Tools oder umbenannte Parameter hier nachziehen.
+  `McpTools` und `LetterStatus`. Neue Tools oder umbenannte Parameter hier nachziehen. Review-Testfälle nennen
+  in `tools_triggered` nur MCP-Tools.
+- **Nur MCP:** Die Skills machen keine REST-Aufrufe, die kein MCP-Tool auch kann. `references/rest-api.md`
+  (Versand per curl ohne MCP) deckt nur Guthaben, Preis, Versand und Status ab. Serienbriefe und Webhooks haben
+  kein MCP-Tool; die Skills verweisen dafür auf die Weboberfläche.
+- **Platzhalter und CSV:** `skills/brief-pdf/references/serienbrief.md` und `PLACEHOLDERS` in `brief_pdf.py`
+  folgen `GreetingRules`/`GreetingService` (Backend) und `CSV_TEMPLATE_HEADERS`/`ALIAS_MAP` in
+  `briefversand-frontend/src/utils/csvParser.ts`.
+- **Schrift:** `skills/brief-pdf/assets/fonts/` enthält Inter (SIL Open Font License, `OFL.txt`) für alles außer
+  dem Adressfeld; das Adressfeld bleibt Helvetica, weil `PdfAddressExtractor` es liest.
 - **OAuth:** `mcp.json` nennt `/api/oauth/authorize`, `/api/oauth/token`, `/api/oauth/register`.
 
 ## UI-Elemente

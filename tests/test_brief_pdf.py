@@ -112,7 +112,7 @@ class LayoutTests(unittest.TestCase):
             self.assertIn("80331 München", page.extract_text())
 
     def test_render_unsupportedCharacter_raises(self):
-        letter = dict(EXAMPLE, subject="Zażółć gęślą jaźń")
+        letter = dict(EXAMPLE, subject="你好")
 
         with tempfile.TemporaryDirectory() as tmp, self.assertRaises(ValueError):
             bp.render(letter, Path(tmp) / "x.pdf")

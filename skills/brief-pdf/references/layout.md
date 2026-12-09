@@ -8,19 +8,21 @@ Use them with any PDF tool when `scripts/brief_pdf.py` cannot run.
 
 | Area | x from | x to | y from | y to | Content |
 |------|-------:|-----:|-------:|-----:|---------|
-| Letterhead | 25 | 190 | 10 | 43 | sender name and contact, free design |
+| Letterhead | 25 | 190 | 10 | 43 | sender name (15 pt, accent colour) at baseline 20, address and contact (8.5 pt) at 26.5 and 30.5, logo top right (max. 50 × 20 mm from y = 12), accent rule at 37 |
 | Address window | 23 | 103 | 45 | 90 | only return line and recipient |
 | Return line | 25 | 101 | 46 | 50 | sender in one line, 6 pt, baseline at 49 |
 | **Franking zone (DVF)** | 23 | 108 | 50.5 | 69 | **must stay empty** |
 | Recipient | 25 | 101 | 70 | 90 | max. 5 lines, 9 pt, line spacing 3.9 mm |
 | Info block | 125 | 190 | 50 | 90 | date, customer number, references |
 | Subject | 25 | 190 | 98.5 | | bold |
-| Body | 25 | 190 | ~110 | 270 | 11 pt, line spacing 5 mm |
-| Page number | | 190 | 282 | 287 | only if more than one page |
+| Body | 25 | 190 | ~110 | 270 | 10.5 pt, line spacing 5 mm, last baseline 270 |
+| Page number | | 190 | 282 | 287 | only if more than one page; at baseline 274 if there is a footer |
+| Footer (optional) | 25 | 190 | 276.5 | 290 | rule at 276.5, up to 3 columns of 52 mm, 3 lines of 7 pt from baseline 280, every page |
+| QR codes (optional) | | | | | anywhere free: not in the zones below, the address field or on text; 15–50 mm including the quiet zone |
 
 ## Following pages
 
-Body from y = 25 to 270, x = 25 to 190. No address, no franking zone.
+Body from y = 25 to 270, x = 25 to 190. No address, no franking zone. Footer and page number as on page 1.
 
 ## Zones that must stay empty on every page
 
@@ -54,5 +56,13 @@ covered and replaced. Either way the layout above is safe.
 
 ## Fonts
 
-Use real text (not an image) so the address can be read. Standard PDF fonts (Helvetica, Times, Courier)
-cover German characters (ä, ö, ü, ß, €). For other scripts embed a TrueType font.
+Use real text (not an image) so the address can be read.
+
+- **Address field:** Helvetica 9 pt (return line 6 pt). Keep a standard font here; briefsenden.com reads and
+  reprints it.
+- **Everything else:** Inter (SIL Open Font License, `assets/fonts/`), embedded as subset. Covers Latin,
+  Greek and Cyrillic. Other tools: any clean sans-serif works, embed it.
+- **Mail-merge templates** (text with `{{…}}` placeholders): Helvetica throughout. briefsenden.com sets a
+  replaced value in the PDF font only if that font has every glyph; an embedded subset usually does not, and
+  the value would end up in a different typeface.
+- Standard PDF fonts (Helvetica, Times, Courier) only cover Windows-1252 (ä, ö, ü, ß, € included).
