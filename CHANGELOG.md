@@ -3,6 +3,12 @@
 Versionen nach [SemVer](https://semver.org/lang/de/). Der Abschnitt der jeweiligen Version ist der Text des
 GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.json`.
 
+## 1.1.1
+
+- Plugin-Eintrag (`plugin.json`): Fähigkeiten und Beschreibungen nennen nur noch, was die Tools des Plugins
+  können. Adresssuche im Web und Serienbriefe sind aus dem Listing entfernt; die Skills beschreiben beides
+  weiterhin.
+
 ## 1.1.0
 
 - Skill `briefsenden`: Druckvorschau mit `preview_letter` vor jedem Versand; `send_letter` verschickt danach genau

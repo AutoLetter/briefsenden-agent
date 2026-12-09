@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "briefsenden",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Write letters as DIN 5008 PDFs and send them as real printed letters by post with briefsenden.com: registered mail, colour or duplex, scheduled sending, cost estimate, Coin balance and delivery status.",
   "author": {
     "name": "AutoLetter GmbH",
@@ -16,7 +16,7 @@
       "interface": {
         "displayName": "briefsenden.com",
         "shortDescription": "Send real letters by post",
-        "longDescription": "Send PDFs as printed letters by post straight from the conversation. briefsenden.com prints, envelopes and posts your letter, also as registered mail (Einschreiben), in colour or duplex, or at a scheduled time. See a print preview with the exact price before sending, try any letter as a free test letter that arrives by e-mail, see your Coin balance and follow the delivery status of your letters. No PDF yet? The plugin writes your letter as a modern DIN 5008 PDF in the right tone, with a personal salutation and QR codes for links, finds the postal address of a company from its name or website, and places the address exactly in the envelope window. Send the same letter to several recipients, each with their own salutation. Letters are paid with Coins from your briefsenden.com account; every letter is sent only after you confirm it.",
+        "longDescription": "Send PDFs as printed letters by post straight from the conversation. briefsenden.com prints, envelopes and posts your letter, also as registered mail (Einschreiben), in colour or duplex, or at a scheduled time. See a print preview with the exact price before sending, try any letter as a free test letter that arrives by e-mail, see your Coin balance and follow the delivery status of your letters. No PDF yet? The plugin writes your letter as a modern DIN 5008 PDF in the right tone, with a personal salutation and QR codes for links, and places the address exactly in the envelope window. Letters are paid with Coins from your briefsenden.com account; every letter is sent only after you confirm it.",
         "developerName": "AutoLetter GmbH",
         "category": "Productivity",
         "capabilities": [
@@ -27,9 +27,7 @@
           "Estimate the cost of a letter",
           "Show the Coin balance",
           "Show status and tracking of sent letters",
-          "Write letters as DIN 5008 PDFs",
-          "Find the postal address of a company",
-          "Mail merge with personal salutations"
+          "Write letters as DIN 5008 PDFs"
         ],
         "websiteURL": "https://www.briefsenden.com",
         "supportURL": "https://www.briefsenden.com/en/contact",
@@ -99,11 +97,11 @@
         "commerce_description": "Letters are paid with Coins from the user's existing briefsenden.com balance; each send is confirmed by the user first. The plugin does not sell Coins, start a checkout or link to a payment page. Coins are bought only on briefsenden.com."
       },
       "publication": {
-        "release_notes": "Print preview with exact price before sending, free test letters by e-mail (also offered when Coins are too low), protection against sending a letter twice, address book and sender profiles. Letters: postal address lookup for companies, personal salutation, tone by occasion, modern layout with logo, footer and QR codes, mail-merge templates.",
+        "release_notes": "Print preview with exact price before sending, free test letters by e-mail (also offered when Coins are too low) and protection against sending a letter twice. Letters: personal salutation, tone by occasion, modern layout with logo, footer and QR codes.",
         "translations": {
           "de-DE": {
             "subtitle": "Echte Briefe per Post senden",
-            "description": "Versende PDFs direkt aus dem Chat als gedruckte Briefe per Post. briefsenden.com druckt, kuvertiert und verschickt deinen Brief, auch als Einschreiben, in Farbe, beidseitig oder zu einem geplanten Zeitpunkt. Sieh vor dem Versand eine Druckvorschau mit dem genauen Preis, probiere jeden Brief als kostenlosen Testbrief per E-Mail aus, sieh dein Coin-Guthaben und verfolge den Status deiner Briefe. Noch kein PDF? Das Plugin schreibt deinen Brief als modernes PDF nach DIN 5008 im passenden Ton, mit persönlicher Anrede und QR-Codes für Links, findet die Postanschrift einer Firma anhand ihres Namens oder ihrer Website und setzt die Anschrift genau ins Fenster des Umschlags. Derselbe Brief geht auf Wunsch an mehrere Empfänger, jeder mit eigener Anrede. Bezahlt wird mit Coins aus deinem briefsenden.com-Konto; jeder Brief geht erst nach deiner Bestätigung raus."
+            "description": "Versende PDFs direkt aus dem Chat als gedruckte Briefe per Post. briefsenden.com druckt, kuvertiert und verschickt deinen Brief, auch als Einschreiben, in Farbe, beidseitig oder zu einem geplanten Zeitpunkt. Sieh vor dem Versand eine Druckvorschau mit dem genauen Preis, probiere jeden Brief als kostenlosen Testbrief per E-Mail aus, sieh dein Coin-Guthaben und verfolge den Status deiner Briefe. Noch kein PDF? Das Plugin schreibt deinen Brief als modernes PDF nach DIN 5008 im passenden Ton, mit persönlicher Anrede und QR-Codes für Links, und setzt die Anschrift genau ins Fenster des Umschlags. Bezahlt wird mit Coins aus deinem briefsenden.com-Konto; jeder Brief geht erst nach deiner Bestätigung raus."
           }
         }
       }

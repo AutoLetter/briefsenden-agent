@@ -1,6 +1,6 @@
 {
   "name": "briefsenden",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Write letters as DIN 5008 PDFs and send them as real printed letters by post with briefsenden.com.",
   "author": {
     "name": "AutoLetter GmbH",
