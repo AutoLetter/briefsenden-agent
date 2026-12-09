@@ -1,0 +1,13 @@
+{
+  "name": "briefsenden",
+  "version": "1.0.0",
+  "description": "Write letters as DIN 5008 PDFs and send them as real printed letters by Deutsche Post with briefsenden.com.",
+  "author": {
+    "name": "AutoLetter GmbH",
+    "url": "https://www.briefsenden.com"
+  },
+  "homepage": "https://www.briefsenden.com/en/api-docs/mcp",
+  "repository": "https://github.com/gcwioro/briefsenden-agent",
+  "license": "MIT",
+  "keywords": ["letter", "post", "pdf", "din-5008", "deutsche-post", "einschreiben"]
+}

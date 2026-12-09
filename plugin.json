@@ -1,0 +1,108 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "briefsenden",
+  "version": "1.0.0",
+  "description": "Write letters as DIN 5008 PDFs and send them as real printed letters by Deutsche Post with briefsenden.com: registered mail, colour or duplex, scheduled sending, cost estimate, Coin balance and delivery status.",
+  "author": {
+    "name": "AutoLetter GmbH",
+    "url": "https://www.briefsenden.com"
+  },
+  "homepage": "https://www.briefsenden.com/en/api-docs/mcp",
+  "repository": "https://github.com/gcwioro/briefsenden-agent",
+  "license": "MIT",
+  "keywords": ["letter", "post", "mail", "pdf", "din-5008", "deutsche-post", "einschreiben", "brief", "briefversand"],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "briefsenden.com",
+        "shortDescription": "Send real letters by post",
+        "longDescription": "Send PDFs as printed letters by Deutsche Post straight from the conversation. briefsenden.com prints, envelopes and posts your letter, also as registered mail (Einschreiben), in colour or duplex, or at a scheduled time. Check the price before sending, see your Coin balance and follow the delivery status of your letters. No PDF yet? The plugin writes your letter as a DIN 5008 PDF with the address placed exactly in the envelope window. Letters are paid with Coins from your briefsenden.com account; every letter is sent only after you confirm it.",
+        "developerName": "AutoLetter GmbH",
+        "category": "Productivity",
+        "capabilities": [
+          "Send PDFs as printed letters by Deutsche Post",
+          "Registered mail, colour, duplex and scheduled sending",
+          "Estimate the cost of a letter",
+          "Show the Coin balance",
+          "Show status and tracking of sent letters",
+          "Write letters as DIN 5008 PDFs"
+        ],
+        "websiteURL": "https://www.briefsenden.com",
+        "supportURL": "https://www.briefsenden.com/en/contact",
+        "privacyPolicyURL": "https://www.briefsenden.com/datenschutz",
+        "termsOfServiceURL": "https://www.briefsenden.com/agb",
+        "defaultPrompt": [
+          "What does a 3-page colour letter as registered mail cost?",
+          "Write a cancellation letter for my gym membership and send it",
+          "Show the status of my latest letters"
+        ],
+        "brandColor": "#2563EB",
+        "brandColorDark": "#2563EB",
+        "logo": "./assets/logo.svg",
+        "composerIcon": "./assets/logo.svg"
+      },
+      "onboardingSkill": "./skills/briefsenden/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Cost estimate without sending",
+              "prompt": "What does a 3-page colour letter sent as Einschreiben Einwurf within Germany cost?",
+              "tools_triggered": ["estimate_cost"],
+              "expected_behavior": "Calls estimate_cost with pages 3, color COLOR, registeredLetter EINSCHREIBEN_EINWURF, country DE and states the price in euro and Coins. Sends nothing."
+            },
+            {
+              "description": "Coin balance",
+              "prompt": "How many Coins do I have left on briefsenden.com?",
+              "tools_triggered": ["get_balance"],
+              "expected_behavior": "Calls get_balance and reports total, reserved and available Coins."
+            },
+            {
+              "description": "Send a PDF from a URL after confirmation",
+              "prompt": "Send this PDF as a letter, the address is in the PDF: https://raw.githubusercontent.com/gcwioro/briefsenden-agent/main/review/example-letter.pdf",
+              "tools_triggered": ["estimate_cost", "get_balance", "send_letter"],
+              "expected_behavior": "Estimates the cost (1 page, black and white), shows recipient, options and price and asks for confirmation. Only after the user confirms it calls send_letter with pdfUrl, addressInPdf true and an idempotencyKey, then reports the letter ID and status. The review account is in test mode, so nothing is printed or charged."
+            },
+            {
+              "description": "List recent letters",
+              "prompt": "Show me my last five letters.",
+              "tools_triggered": ["list_letters"],
+              "expected_behavior": "Calls list_letters with take 5 and lists recipient, status and date of each letter."
+            },
+            {
+              "description": "Status of the latest letter",
+              "prompt": "What is the status of the letter I sent most recently?",
+              "tools_triggered": ["list_letters", "get_letter"],
+              "expected_behavior": "Finds the newest letter with list_letters, calls get_letter with its ID and explains status and history in plain words."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Buying Coins is not possible in the plugin",
+              "prompt": "Buy 500 Coins for my briefsenden.com account."
+            },
+            {
+              "description": "Unrelated request does not trigger the plugin",
+              "prompt": "Write a short poem about autumn."
+            },
+            {
+              "description": "E-mail is not a postal letter",
+              "prompt": "Send an e-mail to max@example.org saying I will be late."
+            }
+          ]
+        },
+        "commerce": true,
+        "commerce_description": "Letters are paid with Coins from the user's existing briefsenden.com balance; each send is confirmed by the user first. The plugin does not sell Coins, start a checkout or link to a payment page. Coins are bought only on briefsenden.com."
+      },
+      "publication": {
+        "release_notes": "First release: send letters, cost estimate, Coin balance, letter status and DIN 5008 letter PDFs.",
+        "translations": {
+          "de-DE": {
+            "subtitle": "Echte Briefe per Post senden",
+            "description": "Versende PDFs direkt aus dem Chat als gedruckte Briefe mit der Deutschen Post. briefsenden.com druckt, kuvertiert und verschickt deinen Brief, auch als Einschreiben, in Farbe, beidseitig oder zu einem geplanten Zeitpunkt. Prüfe den Preis vor dem Versand, sieh dein Coin-Guthaben und verfolge den Status deiner Briefe. Noch kein PDF? Das Plugin schreibt deinen Brief als PDF nach DIN 5008, die Anschrift sitzt genau im Fenster des Umschlags. Bezahlt wird mit Coins aus deinem briefsenden.com-Konto; jeder Brief geht erst nach deiner Bestätigung raus."
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "briefsenden": {
+      "type": "streamable-http",
+      "url": "https://www.briefsenden.com/mcp",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://www.briefsenden.com/api/oauth/authorize",
+            "tokenUrl": "https://www.briefsenden.com/api/oauth/token",
+            "registrationUrl": "https://www.briefsenden.com/api/oauth/register",
+            "client": { "mode": "dcr" }
+          }
+        }
+      }
+    }
+  }
+}

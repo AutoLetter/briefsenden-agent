@@ -1,0 +1,29 @@
+{
+  "language": "de",
+  "sender": {
+    "name": "Erika Mustermann",
+    "street": "Musterweg 12",
+    "zip": "10115",
+    "city": "Berlin",
+    "phone": "Tel. 030 1234567",
+    "email": "erika@example.org"
+  },
+  "recipient": {
+    "line1": "Stadtwerke Beispielstadt GmbH",
+    "line2": "Kundenservice",
+    "street": "Hauptstraße 1",
+    "zip": "80331",
+    "city": "München",
+    "country": "DE"
+  },
+  "info": [["Kundennummer", "4711-0815"]],
+  "date": "9. Dezember 2026",
+  "subject": "Kündigung meines Stromvertrags zum 31. Januar 2027",
+  "salutation": "Sehr geehrte Damen und Herren,",
+  "body": [
+    "hiermit kündige ich meinen Stromvertrag mit der oben genannten Kundennummer fristgerecht zum 31. Januar 2027.",
+    "Bitte bestätigen Sie mir den Eingang dieser Kündigung und das Vertragsende schriftlich."
+  ],
+  "closing": "Mit freundlichen Grüßen",
+  "signature": "Erika Mustermann"
+}

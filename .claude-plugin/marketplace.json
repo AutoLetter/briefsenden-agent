@@ -1,0 +1,15 @@
+{
+  "name": "briefsenden",
+  "owner": {
+    "name": "AutoLetter GmbH",
+    "url": "https://www.briefsenden.com"
+  },
+  "plugins": [
+    {
+      "name": "briefsenden",
+      "source": "./",
+      "description": "Write letters as DIN 5008 PDFs and send them as real printed letters by Deutsche Post with briefsenden.com.",
+      "category": "productivity"
+    }
+  ]
+}

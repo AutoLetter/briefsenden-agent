@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "briefsenden": {
+      "type": "http",
+      "url": "https://www.briefsenden.com/mcp"
+    }
+  }
+}
