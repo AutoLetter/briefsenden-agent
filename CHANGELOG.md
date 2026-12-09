@@ -9,8 +9,8 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
   Header `X-Briefsenden-Agent`. briefsenden.com zeigt den Agenten als Quelle des Briefs (ChatGPT, Claude,
   Codex, Gemini, sonst KI-Agent).
 - Claude Code (`.mcp.json`): sendet `X-Briefsenden-Agent: claude` an den MCP-Server.
-- Skill `brief-pdf`: Beschreibung auf höchstens 1024 Zeichen gekürzt (Grenze des Skills-Index, an der der
-  Frontend-Build von briefsenden.com mit 1.2.0 scheitert).
+- Skill `brief-pdf`: Beschreibung auf Zweck und Auslöser gekürzt (546 statt 1190 Zeichen, Grenze 1024). Die
+  Funktionen stehen im Skill selbst und in `references/`, die der Agent erst nach der Aktivierung liest.
 
 ## 1.2.0
 
