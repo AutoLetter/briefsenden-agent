@@ -66,6 +66,7 @@ LOGO_MAX_W, LOGO_MAX_H, LOGO_TOP = 50.0, 20.0, 12.0
 QR_MIN_MM, QR_MAX_MM, QR_DEFAULT_MM = 15.0, 50.0, 22.0
 
 BODY_SIZE, BODY_LEADING = 10.5, 5.0
+AIRS, AIR_LIMIT = (1.0, 1.3, 1.6, 1.9, 2.2), 195.0  # spacing steps for short letters; mm from the top
 LIST_INDENT = 5.0
 TABLE_SIZE, TABLE_LEADING, TABLE_ROW_GAP, CELL_PAD = 9.5, 4.4, 4.0, 3.0
 TEXT, MUTED, LIGHT, DEFAULT_ACCENT = "#111827", "#4B5563", "#D1D5DB", "#1F2937"
@@ -337,107 +338,128 @@ def layout_with_rules(letter: dict) -> tuple[list[Line], list[Shape]]:
     if baseline > WINDOW_BOTTOM + 3:
         raise ValueError("Info block too long: at most 8 entries including the date.")
 
-    # Subject (optional, e.g. not in private letters), salutation, body, closing
-    page, y = 1, SUBJECT_TOP + 4.0
-    width = RIGHT - LEFT
+    page = y = 0
 
-    def new_page_if_full(height: float = 0.0) -> None:
+    def _body(air: float, lead: float) -> None:
         nonlocal page, y
-        if y + height > BODY_BOTTOM:
-            page, y = page + 1, FOLLOW_PAGE_TOP + 4.0
+        def new_page_if_full(height: float = 0.0) -> None:
+            nonlocal page, y
+            if y + height > BODY_BOTTOM:
+                page, y = page + 1, FOLLOW_PAGE_TOP + 4.0
 
-    def emit_runs(runs: list[tuple[str, str]], x: float = LEFT, marker: str = "", color: str = TEXT) -> None:
-        nonlocal y
-        new_page_if_full()
-        if marker:
-            out.append(Line(marker, LEFT, y, regular, BODY_SIZE, page, color))
-        for text, font in runs:
-            out.append(Line(text, x, y, font, BODY_SIZE, page, color))
-            x += width_mm(text, font, BODY_SIZE)
-        y += BODY_LEADING
+        def emit_runs(runs: list[tuple[str, str]], x: float = LEFT, marker: str = "", color: str = TEXT) -> None:
+            nonlocal y
+            new_page_if_full()
+            if marker:
+                out.append(Line(marker, LEFT, y, regular, BODY_SIZE, page, color))
+            for text, font in runs:
+                out.append(Line(text, x, y, font, BODY_SIZE, page, color))
+                x += width_mm(text, font, BODY_SIZE)
+            y += lead
 
-    def emit(text: str, font: str = regular, color: str = TEXT) -> None:
-        emit_runs([(text, font)], color=color)
+        def emit(text: str, font: str = regular, color: str = TEXT) -> None:
+            emit_runs([(text, font)], color=color)
 
-    def table_row(row: list, font: str, widths: list[float], align: list[str], rule: tuple | None,
-                  header: list | None) -> None:
-        """One table row; on a page break the header row is repeated first."""
-        nonlocal y
-        last = len(widths) - 1
-        xs = [LEFT + sum(widths[:i]) for i in range(len(widths))]
-        inner = [widths[i] - (0 if i == last else CELL_PAD) for i in range(len(widths))]
-        cells = [wrap(str(c), font, TABLE_SIZE, inner[i]) for i, c in enumerate(row)]
-        height = max(len(c) for c in cells)
-        if y + (height - 1) * TABLE_LEADING > BODY_BOTTOM:
-            new_page_if_full(BODY_BOTTOM)
-            if header:
-                table_row(header, bold, widths, align, (0.6, TEXT), None)
-        for k in range(height):
-            for i, lines in enumerate(cells):
-                if k < len(lines) and lines[k]:
-                    right_aligned = align[i] == "right"
-                    x = xs[i] + inner[i] - width_mm(lines[k], font, TABLE_SIZE) if right_aligned else xs[i]
-                    out.append(Line(lines[k], x, y, font, TABLE_SIZE, page))
-            y += TABLE_LEADING
-        if rule:
-            rule_y = y - TABLE_LEADING + 2.0
-            rules.append(Shape("rule", page, LEFT, rule_y, LEFT + sum(widths), rule_y, {"width": rule[0], "color": rule[1]}))
-            y = rule_y + TABLE_ROW_GAP
+        def table_row(row: list, font: str, widths: list[float], align: list[str], rule: tuple | None,
+                      header: list | None) -> None:
+            """One table row; on a page break the header row is repeated first."""
+            nonlocal y
+            last = len(widths) - 1
+            xs = [LEFT + sum(widths[:i]) for i in range(len(widths))]
+            inner = [widths[i] - (0 if i == last else CELL_PAD) for i in range(len(widths))]
+            cells = [wrap(str(c), font, TABLE_SIZE, inner[i]) for i, c in enumerate(row)]
+            height = max(len(c) for c in cells)
+            if y + (height - 1) * TABLE_LEADING > BODY_BOTTOM:
+                new_page_if_full(BODY_BOTTOM)
+                if header:
+                    table_row(header, bold, widths, align, (0.6, TEXT), None)
+            for k in range(height):
+                for i, lines in enumerate(cells):
+                    if k < len(lines) and lines[k]:
+                        right_aligned = align[i] == "right"
+                        x = xs[i] + inner[i] - width_mm(lines[k], font, TABLE_SIZE) if right_aligned else xs[i]
+                        out.append(Line(lines[k], x, y, font, TABLE_SIZE, page))
+                y += TABLE_LEADING
+            if rule:
+                rule_y = y - TABLE_LEADING + 2.0
+                rules.append(Shape("rule", page, LEFT, rule_y, LEFT + sum(widths), rule_y, {"width": rule[0], "color": rule[1]}))
+                y = rule_y + TABLE_ROW_GAP
 
-    def table_block(table: dict) -> None:
-        widths, align = table_columns(table, bold)
-        columns, rows, total = table["columns"], table.get("rows", []), table.get("total")
-        header_align = [a if rows else "left" for a in align]
-        table_row(columns, bold, widths, header_align, (0.6, TEXT), None)
-        for i, row in enumerate(rows):
-            closing_rule = (0.6, TEXT) if total and i == len(rows) - 1 else (0.25, LIGHT)
-            table_row(row, regular, widths, align, closing_rule, columns)
-        if total:
-            table_row(total, bold, widths, align, None, columns)
+        def table_block(table: dict) -> None:
+            widths, align = table_columns(table, bold)
+            columns, rows, total = table["columns"], table.get("rows", []), table.get("total")
+            header_align = [a if rows else "left" for a in align]
+            table_row(columns, bold, widths, header_align, (0.6, TEXT), None)
+            for i, row in enumerate(rows):
+                closing_rule = (0.6, TEXT) if total and i == len(rows) - 1 else (0.25, LIGHT)
+                table_row(row, regular, widths, align, closing_rule, columns)
+            if total:
+                table_row(total, bold, widths, align, None, columns)
 
-    if letter.get("subject"):
-        for text in wrap(letter["subject"], bold, BODY_SIZE, width):
-            emit(text, bold)
-        y += BODY_LEADING
-    emit(letter.get("salutation", "Sehr geehrte Damen und Herren,"))
-    y += BODY_LEADING * 0.6
-    for block in letter["body"]:
-        if isinstance(block, str):
-            for runs in wrap_rich(block, regular, bold, BODY_SIZE, width):
-                emit_runs(runs)
-        elif "heading" in block:
-            y += BODY_LEADING * 0.3
-            new_page_if_full(BODY_LEADING * 1.5)  # keep a heading with the line after it
-            for text in wrap(block["heading"], bold, BODY_SIZE, width):
-                emit(text, bold, accent)
-            y -= BODY_LEADING * 0.6
-        elif "bullets" in block or "numbered" in block:
-            items = block.get("bullets") or block.get("numbered")
-            for i, item in enumerate(items, 1):
-                marker = "•" if "bullets" in block else f"{i}."
-                for j, runs in enumerate(wrap_rich(item, regular, bold, BODY_SIZE, width - LIST_INDENT)):
-                    emit_runs(runs, LEFT + LIST_INDENT, marker if j == 0 else "")
-                y += BODY_LEADING * 0.2
-            y -= BODY_LEADING * 0.2
-        elif "table" in block:
-            table_block(block["table"])
-        else:
-            raise ValueError(f"Unknown body block {block!r}: use a string, heading, bullets, numbered or table.")
-        y += BODY_LEADING * 0.6
-    y += BODY_LEADING * 0.4
-    new_page_if_full(BODY_LEADING * 4)  # closing and signature stay on one page
-    emit(letter.get("closing", "Mit freundlichen Grüßen"))
-    y += BODY_LEADING * 3  # room for a handwritten signature
-    emit(letter.get("signature", sender.get("name", "")))
+        if letter.get("subject"):
+            for text in wrap(letter["subject"], bold, BODY_SIZE, width):
+                emit(text, bold)
+            y += lead * 2  # DIN 5008: two blank lines after the subject
+        emit(letter.get("salutation", "Sehr geehrte Damen und Herren,"))
+        y += lead * 0.6 * air
+        for block in letter["body"]:
+            if isinstance(block, str):
+                for runs in wrap_rich(block, regular, bold, BODY_SIZE, width):
+                    emit_runs(runs)
+            elif "heading" in block:
+                y += lead * 0.3
+                new_page_if_full(lead * 1.5)  # keep a heading with the line after it
+                for text in wrap(block["heading"], bold, BODY_SIZE, width):
+                    emit(text, bold, accent)
+                y -= lead * 0.6
+            elif "bullets" in block or "numbered" in block:
+                items = block.get("bullets") or block.get("numbered")
+                for i, item in enumerate(items, 1):
+                    marker = "•" if "bullets" in block else f"{i}."
+                    for j, runs in enumerate(wrap_rich(item, regular, bold, BODY_SIZE, width - LIST_INDENT)):
+                        emit_runs(runs, LEFT + LIST_INDENT, marker if j == 0 else "")
+                    y += lead * 0.2
+                y -= lead * 0.2
+            elif "table" in block:
+                table_block(block["table"])
+            else:
+                raise ValueError(f"Unknown body block {block!r}: use a string, heading, bullets, numbered or table.")
+            y += lead * 0.6 * air
+        y += lead * 0.4 * air
+        new_page_if_full(lead * 4)  # closing and signature stay on one page
+        emit(letter.get("closing", "Mit freundlichen Grüßen"))
+        y += lead * (3 + air - 1)  # room for a handwritten signature
+        emit(letter.get("signature", sender.get("name", "")))
 
-    if enclosures := letter.get("enclosures"):  # DIN 5008: "Anlage(n)" below the signature
-        y += BODY_LEADING
-        de = letter.get("language", "de") == "de"
-        label = ("Anlage" if de else "Enclosure") + ("" if len(enclosures) == 1 else ("n" if de else "s"))
-        emit(label, bold)
-        for item in enclosures:
-            for text in wrap(item if isinstance(item, str) else item["title"], regular, BODY_SIZE, width):
-                emit(text)
+        if enclosures := letter.get("enclosures"):  # DIN 5008: "Anlage(n)" below the signature
+            y += lead
+            de = letter.get("language", "de") == "de"
+            label = ("Anlage" if de else "Enclosure") + ("" if len(enclosures) == 1 else ("n" if de else "s"))
+            emit(label, bold)
+            for item in enclosures:
+                for text in wrap(item if isinstance(item, str) else item["title"], regular, BODY_SIZE, width):
+                    emit(text)
+
+    # Subject (optional, e.g. not in private letters), salutation, body, closing.
+    # Short one-page letters get more air (paragraph gaps, a little leading) instead of ending in the upper half
+    # of an empty page: the largest step of AIRS that still ends on page 1 above AIR_LIMIT wins.
+    width = RIGHT - LEFT
+    head_lines, head_rules = len(out), len(rules)
+
+    def attempt(air: float) -> bool:
+        nonlocal page, y
+        del out[head_lines:], rules[head_rules:]
+        page, y = 1, SUBJECT_TOP + 4.0
+        _body(air, BODY_LEADING * min(air, 1.12))
+        return page == 1 and y <= AIR_LIMIT
+
+    best = AIRS[0]
+    if attempt(best):
+        for air in AIRS[1:]:
+            if not attempt(air):
+                break
+            best = air
+    attempt(best)
     return out, rules
 
 

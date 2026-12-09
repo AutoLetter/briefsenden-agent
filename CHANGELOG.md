@@ -22,6 +22,11 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
 - Neues Skript `check_pdf.py`: prüft jedes PDF gegen Freimachungszone, Rand, linken Streifen und Adressfeld,
   liest die Anschrift im Fenster und rendert Seitenbilder mit eingezeichneten Zonen. Braucht PyMuPDF.
 - Review-Testfall Versand: Absender aus `list_sender_profiles`, nach `send_letter` folgt `get_letter`.
+- Skill `briefsenden`: Preise zuerst in Euro („ca. 4,90 € (490 Coins)“); mit dem Auswahl-Tool des Hosts werden
+  die Antwortmöglichkeiten nicht zusätzlich als Liste wiederholt.
+- `brief_pdf.py`: zwei Leerzeilen zwischen Betreff und Anrede (DIN 5008); kurze einseitige Briefe bekommen mehr
+  Abstand, statt oben auf der Seite zu enden. Skill `brief-pdf`: Kennnummern, Beträge und Fristen fett im Text;
+  Dokumente, die nicht per Post gehen (Aushang, Flyer), ohne Prüfung der Postzonen.
 - Skill `briefsenden`: in ChatGPT hochgeladene PDFs gehen als `pdfFile` an den Server. REST-Referenz mit
   Vorschau (`POST /letters/preview`) und Versand als Multipart über `POST /letters`.
 

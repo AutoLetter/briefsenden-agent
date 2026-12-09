@@ -17,6 +17,12 @@ Good letters keep: one typeface, one accent colour, the body left-aligned (no ju
 level of headings, short paragraphs (3–5 lines), dates in one format, amounts with two decimals and the
 currency (`1.250,00 €` in German).
 
+**Make the key facts easy to find.** Set the two or three things the reader has to act on in `**bold**` in the
+body: the reference they file it under (Mitglieds-, Kunden-, Vertrags-, Rechnungsnummer, Aktenzeichen), the
+amount, the deadline or date ("**zum nächstmöglichen Zeitpunkt**", "bis zum **23. Dezember 2026**"). Bold only
+those words, never whole sentences, and nothing in the salutation; no underlining (looks like a link) and no
+italics for facts. If the user asks to highlight something else (a name, a product), do it the same way.
+
 ## Wishes in plain words
 
 | The user says | Change |
@@ -72,9 +78,17 @@ If it goes by post:
 
 Then run `check_pdf.py` and look at the images like for any letter.
 
+**Not going by post** (a notice, a flyer to print at home): the postal zones do not apply, so do not run
+`check_pdf.py` and do not mention franking zone or address window. Render the pages to PNG (PyMuPDF,
+`pdftoppm`) and check them against the visual checklist instead; for a document read from a distance, check
+the type sizes too (≥ 14 pt body, ≥ 30 pt title from 2 m). Offer sending by post only if the user's request
+hints at it.
+
 ## Visual checklist
 
-- Address readable in the window, nothing in the red franking zone of `page-1-zones.png`.
+- Address readable in the window, nothing in the red franking zone of `page-1-zones.png` (letters only).
+- Key facts (reference number, amount, deadline) in bold and easy to spot; no large empty area at the bottom of
+  a short letter (the script spreads short letters; if not, shorten nothing, just check it looks balanced).
 - Text, table and footer aligned to the same left edge (25 mm); nothing runs into the footer.
 - No heading alone at the bottom of a page, no signature alone on the last page (shorten or tighten).
 - Tables: header clear, amounts right-aligned, total visible.

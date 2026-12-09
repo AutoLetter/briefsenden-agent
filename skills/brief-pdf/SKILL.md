@@ -49,7 +49,8 @@ change" is fixed; everything else is your decision.
    companies and authorities as below, or ask), date (today unless told otherwise), subject, the facts.
 3. **Write the text** in the right tone (below). German by default (`"language": "de"`), English if the user
    writes English (`"language": "en"`). Keep to one page when possible; put the request in the first
-   paragraph.
+   paragraph. Set the facts the reader acts on (reference number, amount, deadline) in `**bold**` in the
+   body, sparingly (`references/design.md`).
 4. **Render** into the working folder with a clear name (`kuendigung-stadtwerke.pdf`), keeping the JSON next to
    it (`kuendigung-stadtwerke.json`):
 
@@ -60,7 +61,9 @@ change" is fixed; everything else is your decision.
 
    It prints where text, closing and signature ended up, and refuses layouts that break the address window or
    let a QR code cover text, with a clear error: fix the input, never move the address.
-5. **Check** every PDF, also ones made with other tools or brought by the user:
+5. **Check** every PDF that goes by post, also ones made with other tools or brought by the user (a notice
+   or flyer printed at home has no postal zones: render PNGs and look at them instead, see
+   `references/design.md`):
 
    ```bash
    python scripts/check_pdf.py kuendigung-stadtwerke.pdf --png preview/

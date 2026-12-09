@@ -160,6 +160,30 @@ class BodyBlockTests(unittest.TestCase):
         self.assertEqual([ln.x for ln in lines if ln.text in ("eins", "zwei", "a")], [bp.LEFT + bp.LIST_INDENT] * 3)
         self.assertEqual([ln.text for ln in lines if ln.x == bp.LEFT and ln.text in ("•", "1.")], ["•", "•", "1."])
 
+    def test_layout_subject_leavesTwoBlankLinesBeforeSalutation(self):
+        letter = dict(EXAMPLE, subject="Kündigung", salutation="Sehr geehrte Damen und Herren,", body=["Kurz."])
+
+        lines = bp.layout(letter)
+
+        subject = next(ln for ln in lines if ln.text == "Kündigung")
+        salutation = next(ln for ln in lines if ln.text == "Sehr geehrte Damen und Herren,")
+        self.assertGreaterEqual(salutation.baseline - subject.baseline, 3 * bp.BODY_LEADING - 0.01)
+
+    def test_layout_shortLetter_spreadsTextButStaysAboveLimit(self):
+        short = dict(EXAMPLE, body=["Erster Absatz.", "Zweiter Absatz."])
+        signature = short.get("signature") or short["sender"]["name"]
+
+        end = max(ln.baseline for ln in bp.layout(short) if ln.text == signature)
+        tight = bp.AIRS
+        try:
+            bp.AIRS = (1.0,)
+            tight_end = max(ln.baseline for ln in bp.layout(short) if ln.text == signature)
+        finally:
+            bp.AIRS = tight
+
+        self.assertGreater(end, tight_end)
+        self.assertLessEqual(end, bp.AIR_LIMIT)
+
     def test_layout_unknownBlock_raises(self):
         with self.assertRaises(ValueError):
             bp.layout(dict(EXAMPLE, body=[{"quote": "x"}]))

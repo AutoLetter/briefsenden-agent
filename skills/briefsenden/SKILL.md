@@ -22,8 +22,8 @@ a sensible next step.
    itself (pages, address in the window, colour). The preview tells you the price and whether the Coins suffice. Never ask for something the user
    already said, the PDF shows or a tool returns.
 2. **Ask once, with choices.** Collect every open question into one round, at most 3–4 questions. Offer
-   answers to pick: if the host has a tool for questions with selectable answers, use it; otherwise write a
-   short numbered list. Put the recommended option first and mark it ("empfohlen" / "recommended"). Ask open
+   answers to pick: if the host has a tool for questions with selectable answers, use it and do not repeat its
+   options in the message (one line saying what you ask is enough); otherwise write a short numbered list. Put the recommended option first and mark it ("empfohlen" / "recommended"). Ask open
    questions only for free text (an address, a name). Example:
 
    > **Druck:** 1. Schwarzweiß (empfohlen, 0,91 €) · 2. Farbe (+0,05 €)
@@ -150,10 +150,10 @@ Call `preview_letter` with the document, recipient, sender and option fields.
 ### 4. Summary and confirmation
 
 Show the **send summary** from `references/presentation.md`: recipient lines, sender, pages, print, shipping,
-date, price in Coins (euro as "ca.", because `costEurCents` uses the cheapest Coin rate) and the balance
-after sending. Then ask with choices:
+date, price in euro first ("ca.", because `costEurCents` uses the cheapest Coin rate) with the exact Coins in
+brackets, and the balance after sending. Then ask with choices:
 
-1. **Jetzt senden** – N Coins (recommended when everything is clear)
+1. **Jetzt senden** – ca. X € (recommended when everything is clear)
 2. **Erst kostenlosen Testbrief** – not printed, arrives by e-mail
 3. **Etwas ändern** (options, recipient, sender)
 4. **Abbrechen**
@@ -184,7 +184,7 @@ download, print the PDF), and for registered mail that tracking follows once Deu
 Offer one or two that fit, as choices or a short line, for example:
 
 - New recipient: "Adresse im Adressbuch speichern?" (`create_address`, only on yes).
-- After a test letter: "Kommt die Mail an? Dann jetzt echt versenden (N Coins)?"
+- After a test letter: "Kommt die Mail an? Dann jetzt echt versenden (ca. X €)?"
 - Deadline letters: when to expect the arrival; suggest keeping the letter page as proof, and to check the
   status in a few days ("Frag mich einfach: Wo ist mein Brief?").
 - Several letters planned: the same for the next recipient, or mail merge.
@@ -197,7 +197,7 @@ it returns the first letter instead of sending twice. Then follow up as in steps
 ## Price and balance questions
 
 - **"Was kostet …?"** `estimate_cost` with what is known (pages, colour, duplex, registered mail, country);
-  assume a standard letter for the rest and say so. Answer with the price in Coins and ca. euro; for
+  assume a standard letter for the rest and say so. Answer with the price in euro ("ca.") and the exact Coins in brackets; for
   registered mail or colour show the alternatives side by side in a small table. Do not send anything.
 - **"Wie viele Coins habe ich?"** `get_balance`: available, reserved for letters in progress, total. Add what
   that means ("reicht für ca. 50 Standardbriefe"), using `estimate_cost` for one standard letter.
