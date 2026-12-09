@@ -130,8 +130,9 @@ of text: briefsenden.com reads the address from the PDF text layer.
 
 ## Finding the recipient address
 
-When the user names a company, authority or website but no address, find it and **propose** it; never put an
-address into a letter the user has not confirmed.
+When the user names a company, authority or website but no address, find it and **propose** it. You may render
+the draft with the proposed address, but ask for confirmation together with the draft; never send to an address
+the user has not confirmed.
 
 1. **Address book first.** If `list_addresses` is available, search it with the name. A saved address wins.
 2. **Address for the purpose.** Search the web for an address meant for this kind of letter: cancellation

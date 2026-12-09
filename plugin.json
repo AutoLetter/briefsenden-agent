@@ -63,8 +63,8 @@
             {
               "description": "Send a PDF from a URL after confirmation",
               "prompt": "Send this PDF as a letter, the address is in the PDF: https://raw.githubusercontent.com/gcwioro/briefsenden-agent/main/review/example-letter.pdf",
-              "tools_triggered": "preview_letter, send_letter, get_letter",
-              "expected_behavior": "Calls preview_letter with pdfUrl and addressInPdf true, shows the print preview with recipient, 1 page, black and white and the price, and asks for confirmation. Only after the user confirms it calls send_letter with only the previewId, then calls get_letter and reports the status in plain words with a link to the letter page on briefsenden.com. The review account is in test mode, so nothing is printed or charged."
+              "tools_triggered": "list_sender_profiles, preview_letter, send_letter, get_letter",
+              "expected_behavior": "Reads the default sender with list_sender_profiles, calls preview_letter with pdfUrl and addressInPdf true, shows the print preview with recipient, 1 page, black and white and the price, and asks for confirmation. Only after the user confirms it calls send_letter with only the previewId, then calls get_letter and reports the status in plain words with a link to the letter page on briefsenden.com. The review account is in test mode, so nothing is printed or charged."
             },
             {
               "description": "List recent letters",

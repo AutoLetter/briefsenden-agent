@@ -18,8 +18,8 @@ a sensible next step.
 ## Principles
 
 1. **Look before you ask.** Before asking anything, fetch what the tools can tell you, in parallel where
-   possible: `list_sender_profiles` (who sends), `get_balance` (enough Coins?), `list_addresses` (when the user
-   names a recipient), the PDF itself (pages, address in the window, colour). Never ask for something the user
+   possible: `list_sender_profiles` (who sends), `list_addresses` (when the user names a recipient), the PDF
+   itself (pages, address in the window, colour). The preview tells you the price and whether the Coins suffice. Never ask for something the user
    already said, the PDF shows or a tool returns.
 2. **Ask once, with choices.** Collect every open question into one round, at most 3–4 questions. Offer
    answers to pick: if the host has a tool for questions with selectable answers, use it; otherwise write a
@@ -94,8 +94,8 @@ A PDF made in this conversation is also a file the user can open: hand it over t
 
 ### 1. Understand the request and gather context
 
-Find out what the user wants to send and what is already known. In parallel: `list_sender_profiles`,
-`get_balance`, and `list_addresses` with the recipient's name if one is named and no address is given.
+Find out what the user wants to send and what is already known. In parallel: `list_sender_profiles` and
+`list_addresses` with the recipient's name if one is named and no address is given.
 
 - **The PDF.** A public HTTPS URL (`pdfUrl`) or the file as Base64 (`pdfBase64`), A4, at most 20 MB, at most
   94 pages single-sided (188 duplex). No PDF yet? Write one with the `brief-pdf` skill, then come back here.
@@ -121,6 +121,10 @@ Find out what the user wants to send and what is already known. In parallel: `li
   first profile becomes the default).
 
 ### 2. Decide the options
+
+Settle options before the preview: the preview fixes them, and `send_letter { previewId }` sends exactly what
+was previewed. Ask open option questions (registered mail, colour, recipient choice) in their own round, with
+prices from `estimate_cost`, then preview with the answers.
 
 | Option | Default | Ask or suggest when |
 |--------|---------|---------------------|
@@ -152,6 +156,10 @@ after sending. Then ask with choices:
 2. **Erst kostenlosen Testbrief** – not printed, arrives by e-mail
 3. **Etwas ändern** (options, recipient, sender)
 4. **Abbrechen**
+
+Offer "Jetzt senden" only for the options of this preview, never in the same round as an open option question.
+If anything changes after the preview (option, recipient, sender, document), preview again and show the summary
+again: never send a `previewId` whose letter differs from what the user confirmed.
 
 **Never call `send_letter` for a real letter without the user's explicit yes in this conversation.** A sent
 letter cannot be recalled once it is printed. A yes given before the summary (e.g. "schreib und schick ab")
@@ -214,9 +222,16 @@ it returns the first letter instead of sending twice. Then follow up as in steps
 | `SENT` | an Deutsche Post übergeben; Zustellung meist in 1–3 Werktagen |
 | `ERROR` | Fehler; reason from the newest `events` entry (`details`, `errorCode`) |
 | `CANCELLED` | storniert |
-| `REFUNDED` | storniert, Coins erstattet |
+| `REFUNDED` | Coins erstattet (nach Storno oder Ablehnung; reason in `events`) |
 
 Test letters (`isTest`) are never printed; say so next to their status.
+
+Registered mail: `trackingStatus` is the Deutsche Post/DHL status code (`trackingStatusDate` its time). Common
+codes: `POSTED`, `PASSED_LETTER_CENTER` (unterwegs), `IN_DELIVERY` (in Zustellung), `DELIVERED`,
+`DELIVERED_PO_BOX` (zugestellt, ins Postfach), `DELIVERED_REPLY_ADVICE_SENT` (zugestellt, Rückschein unterwegs),
+`NOTIFIED` (Empfänger nicht angetroffen, Benachrichtigung), `FETCHED`, `FETCHED_NOTIFIED` (abgeholt),
+`REDIRECTED` (Nachsendung), `SENT_BACK`, `RETURNED_TO_SENDER`, `UNDELIVERABLE` (geht zurück / unzustellbar),
+`NO_INFO` (noch keine Daten). Explain the code in words; an unknown code: do not guess, link the DHL tracking.
 
 ## Problems
 

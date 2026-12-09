@@ -21,7 +21,7 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
   Anlagen mit angehängten PDFs; Grußformel und Unterschrift bleiben auf einer Seite.
 - Neues Skript `check_pdf.py`: prüft jedes PDF gegen Freimachungszone, Rand, linken Streifen und Adressfeld,
   liest die Anschrift im Fenster und rendert Seitenbilder mit eingezeichneten Zonen. Braucht PyMuPDF.
-- Review-Testfall Versand: nach `send_letter` folgt `get_letter`.
+- Review-Testfall Versand: Absender aus `list_sender_profiles`, nach `send_letter` folgt `get_letter`.
 
 ## 1.1.2
 
