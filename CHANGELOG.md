@@ -3,6 +3,12 @@
 Versionen nach [SemVer](https://semver.org/lang/de/). Der Abschnitt der jeweiligen Version ist der Text des
 GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.json`.
 
+## 1.1.2
+
+- Plugin-Eintrag (`plugin.json`): Adressbuch und Absenderprofile als Fähigkeit, in den Beschreibungen und
+  den Release-Notes. Die Tools dafür (`list_addresses`, `list_sender_profiles` …) sind live.
+- README: Adressbuch und Absenderprofile.
+
 ## 1.1.1
 
 - Plugin-Eintrag (`plugin.json`): Fähigkeiten und Beschreibungen nennen nur noch, was die Tools des Plugins

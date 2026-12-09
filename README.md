@@ -16,6 +16,8 @@ verschickt deinen Brief, auch als Einschreiben, in Farbe, beidseitig oder zu ein
 - **Adresse finden:** Du nennst nur die Firma oder Website, dein Agent sucht die passende Postanschrift und
   zeigt dir die Quelle zur Bestätigung.
 - **Serienbriefe:** derselbe Brief an mehrere Empfänger, mit persönlicher Anrede je Empfänger.
+- **Adressbuch und Absender:** an gespeicherte Kontakte schreiben, Adressen und Absenderprofile im Chat anlegen,
+  ändern und löschen.
 - **Kosten nennen:** Preis eines Briefs vorab, ohne etwas zu versenden.
 - **Guthaben und Status:** Coin-Guthaben und den Status deiner Briefe abfragen.
 
@@ -92,7 +94,7 @@ as registered mail, in colour, duplex or at a scheduled time.
 Your agent shows a print preview with recipient, options and price and sends the letter after you confirm it,
 or sends a free test letter by e-mail first. It can also write modern DIN 5008 letter PDFs in the right tone,
 with a personal salutation, QR codes and the address placed in the envelope window, find the postal address
-of a company from its name or website, send the same letter to several recipients, state the price beforehand and show your Coin balance and
+of a company from its name or website, use your address book and sender profiles, send the same letter to several recipients, state the price beforehand and show your Coin balance and
 letter status. You need a [briefsenden.com account](https://www.briefsenden.com/en/register); switch on test mode
 in the dashboard to try it without printing or charging.
 
