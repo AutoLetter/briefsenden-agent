@@ -1,12 +1,12 @@
 ---
 name: briefsenden
-description: Send PDFs as real printed letters by Deutsche Post with briefsenden.com, including registered mail (Einschreiben), colour or duplex printing and scheduled sending; check cost, Coin balance and delivery status of sent letters. Use when the user wants to send, post or mail a letter or PDF, asks what a letter costs, or asks about the status of a letter sent with briefsenden.com.
+description: Send PDFs as real printed letters by post with briefsenden.com, including registered mail (Einschreiben), colour or duplex printing and scheduled sending; check cost, Coin balance and delivery status of sent letters. Use when the user wants to send, post or mail a letter or PDF, asks what a letter costs, or asks about the status of a letter sent with briefsenden.com.
 license: MIT
 ---
 
 # Sending letters with briefsenden.com
 
-briefsenden.com prints a PDF, puts it in an envelope and hands it to Deutsche Post (E-POSTBUSINESS).
+briefsenden.com prints a PDF, puts it in an envelope and hands it to the postal service.
 Letters are paid with **Coins** from the user's briefsenden.com account. The tools come from the
 briefsenden.com MCP server (`https://www.briefsenden.com/mcp`, sign-in with OAuth in the browser).
 
@@ -59,8 +59,8 @@ the plugin first, suggest switching on test mode before sending.
 
 Use `get_letter` with the ID, or `list_letters` with `search` (recipient, postcode, city) when the user
 does not know the ID. Explain the status in plain words: `VALIDATING`, `QUEUED`, `UPLOADED`,
-`PROCESSING`, `IN_PRINT` (on its way to print), `SCHEDULED` (waits for `sendAt`), `SENT` (handed to
-Deutsche Post), `ERROR` (show the reason from the response), `CANCELLED`, `REFUNDED` (Coins returned).
+`PROCESSING`, `IN_PRINT` (on its way to print), `SCHEDULED` (waits for `sendAt`), `SENT` (handed to the
+postal service), `ERROR` (show the reason from the response), `CANCELLED`, `REFUNDED` (Coins returned).
 
 ## Privacy
 

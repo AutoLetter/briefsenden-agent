@@ -8,7 +8,7 @@
     {
       "name": "briefsenden",
       "source": "./",
-      "description": "Write letters as DIN 5008 PDFs and send them as real printed letters by Deutsche Post with briefsenden.com.",
+      "description": "Write letters as DIN 5008 PDFs and send them as real printed letters by post with briefsenden.com.",
       "category": "productivity"
     }
   ]

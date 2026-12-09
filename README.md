@@ -1,7 +1,7 @@
 # briefsenden.com für KI-Agenten
 
 Plugin und Skills für [briefsenden.com](https://www.briefsenden.com): Briefe als PDF nach DIN 5008 schreiben
-und als echte, gedruckte Briefe mit der Deutschen Post verschicken, direkt aus ChatGPT, Claude, Codex,
+und als echte, gedruckte Briefe per Post verschicken, direkt aus ChatGPT, Claude, Codex,
 Cursor oder jedem anderen Agenten mit Skills und MCP.
 
 *English below.*
@@ -74,7 +74,7 @@ die Tests gemeinsam anpassen. Veröffentlichung und Verzeichnisse: [docs/veroeff
 ## English
 
 Plugin and skills for [briefsenden.com](https://www.briefsenden.com): write letters as DIN 5008 PDFs and send
-them as real printed letters by Deutsche Post from ChatGPT, Claude, Codex, Cursor or any agent with skills
+them as real printed letters by post from ChatGPT, Claude, Codex, Cursor or any agent with skills
 and MCP. You need a briefsenden.com account; letters are paid with Coins and sent only after you confirm.
 
 - Claude Code: `/plugin marketplace add gcwioro/briefsenden-agent`, then `/plugin install briefsenden@briefsenden`

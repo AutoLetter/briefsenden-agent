@@ -1,6 +1,6 @@
 ---
 name: brief-pdf
-description: Write a German business letter (DIN 5008, form B) and render it as an A4 PDF whose address field fits the window envelope used by briefsenden.com and Deutsche Post. Use when the user wants to write, draft or create a letter, Brief, Kündigung, Widerspruch, Mahnung, Anschreiben or any postal letter as PDF, especially before sending it with briefsenden.com.
+description: Write a German business letter (DIN 5008, form B) and render it as an A4 PDF whose address field fits the window envelope used by briefsenden.com. Use when the user wants to write, draft or create a letter, Brief, Kündigung, Widerspruch, Mahnung, Anschreiben or any postal letter as PDF, especially before sending it with briefsenden.com.
 license: MIT
 ---
 
@@ -39,7 +39,7 @@ it and where the window envelope shows it. Send the result with the `briefsenden
 - Recipient lines: x = 25 mm, between 70 mm and 90 mm from the top edge, 9 pt, at most 5 lines including
   postcode/city and (outside Germany) the country in capitals as last line.
 - Return line (sender in one line, 6 pt) at 49 mm, inside the window above the franking zone.
-- **50.5–69 mm inside the window must stay empty** (franking zone, Deutsche Post rejects content there).
+- **50.5–69 mm inside the window must stay empty** (franking zone, letters with content there are rejected).
 - Nothing else on page 1 in the area 23–115 mm × 45–90 mm. The info block (date, references) starts at
   x = 125 mm.
 - Never print within 2.05 mm of any page edge, and nothing in the left 12 mm below 90 mm.
