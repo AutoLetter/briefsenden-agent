@@ -42,6 +42,10 @@ and do not repeat everything it shows.
 
 1. **Get the PDF.** A public HTTPS URL (`pdfUrl`) or the file as Base64 (`pdfBase64`), A4, at most 20 MB.
    No PDF yet? Write one with the `brief-pdf` skill. Other page sizes only with `fitToA4: true`.
+   To find out what is in a PDF (pages, size, address, content), use PDF tools: a PDF skill or viewer of the
+   host, `pdftoppm`, PyMuPDF or pypdf, installed if missing. Never read a PDF as Base64 or raw bytes into the
+   conversation; produce Base64 only as the value of `pdfBase64` (e.g. `brief_pdf.py --base64`), without
+   showing or repeating it.
 2. **Get the recipient.** Either the address is in the PDF's address window (DIN 5008, as the `brief-pdf`
    skill makes it): pass `addressInPdf: true`. Or pass `recipientLine1`, `recipientLine2` (street),
    `recipientZip`, `recipientCity`, `recipientCountry` (ISO code, default `DE`).

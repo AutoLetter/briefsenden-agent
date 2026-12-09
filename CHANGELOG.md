@@ -16,7 +16,9 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
 - Skill `brief-pdf`: Postanschrift von Firmen, Behörden und Websites finden (Adressbuch, zweckgebundene
   Adresse, Impressum) und zur Bestätigung vorschlagen; persönliche Anrede; Ton nach Anlass; modernes Layout mit
   eingebetteter Schrift Inter, Akzentfarbe, Logo und Fußzeile; QR-Codes für Links; Serienbrief-Vorlagen mit
-  den Platzhaltern von briefsenden.com (`{{Anrede}}`, `{{Vorname}}` …) und CSV-Vorlage.
+  den Platzhaltern von briefsenden.com (`{{Anrede}}`, `{{Vorname}}` …), vollständig eingebetteter Schrift und
+  CSV-Vorlage. Das Skript ist ein Beispiel, das der Agent an Anlass und Wunsch anpassen darf; PDFs prüft er mit
+  PDF-Tools statt als Base64.
 
 ## 1.0.0
 

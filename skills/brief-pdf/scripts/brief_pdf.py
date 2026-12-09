@@ -199,9 +199,30 @@ def wrap(text: str, font: str, size: float, max_mm: float) -> list[str]:
 
 
 def fonts_for(letter: dict) -> tuple[str, str]:
-    # briefsenden.com sets replaced placeholders in the PDF font only if it has every glyph; an embedded
-    # subset does not, so mail-merge templates use the standard font to keep each line in one typeface.
-    return (CORE_REGULAR, CORE_BOLD) if placeholders(letter) else (BODY_FONT, BOLD_FONT)
+    placeholders(letter)  # validates them
+    return BODY_FONT, BOLD_FONT
+
+
+# Characters a replaced placeholder (names, salutations) may need. They go into the first subset of the font,
+# next to ASCII, so briefsenden.com finds them in the same PDF font as the placeholder.
+NAME_CHARS = ("ÄÖÜäöüßÀÁÂÃÅÆÇÈÉÊËÌÍÎÏÐÑÒÓÔÕØÙÚÛÝÞàáâãåæçèéêëìíîïðñòóôõøùúûýþÿ€„“”‚‘’–—…·"
+              "ŁłČčĆćŚśŠšŽžŹźŻżŐőŰűĞğŞşİıĘęĄąŃńŘřŇňĚěŮůŤťĎď")
+
+
+def embed_full_font(pdf: canvas.Canvas, font_name: str) -> None:
+    """Embed every glyph of a TrueType font (reportlab otherwise embeds only the characters used).
+
+    For mail-merge templates: briefsenden.com sets a replaced placeholder in the PDF font only if that font
+    has every character of the value, otherwise in a fallback font in the middle of the line.
+    """
+    font = pdfmetrics.getFont(font_name)
+    if not isinstance(font, TTFont):
+        return  # standard PDF font, nothing embedded
+    ascii_chars = "".join(map(chr, range(32, 127)))
+    first = ascii_chars + "".join(c for c in NAME_CHARS if ord(c) in font.face.charToGlyph)
+    rest = "".join(chr(c) for c in sorted(font.face.charToGlyph) if c > 32 and chr(c) not in first)
+    pdf.setFont(font_name, BODY_SIZE)  # registers the font with the document
+    font.splitString(first + rest, pdf._doc)
 
 
 def logo_box(letter: dict) -> tuple[float, float, float, float] | None:
@@ -239,9 +260,12 @@ def layout(letter: dict) -> list[Line]:
     info = list(letter.get("info", []))
     info.append(["Datum" if letter.get("language", "de") == "de" else "Date", letter["date"]])
     baseline = INFO_TOP + 3.0
+    value_x = INFO_LEFT + max(width_mm(f"{label}:", regular, 8.5) for label, _ in info) + 3.0
     for label, value in info:
+        if value_x + width_mm(str(value), regular, 8.5) > RIGHT:
+            raise ValueError(f"Info block too wide: shorten {label!r} or {value!r}.")
         out.append(Line(f"{label}:", INFO_LEFT, baseline, regular, 8.5, color=MUTED))
-        out.append(Line(str(value), INFO_LEFT + 25.0, baseline, regular, 8.5))
+        out.append(Line(str(value), value_x, baseline, regular, 8.5))
         baseline += 4.2
     if baseline > WINDOW_BOTTOM + 3:
         raise ValueError("Info block too long: at most 8 entries including the date.")
@@ -370,6 +394,9 @@ def render(letter: dict, path: Path) -> int:
     check_glyphs(lines)
     drawn = shapes(letter, lines)
     pdf = canvas.Canvas(str(path), pagesize=A4, pageCompression=1)
+    if placeholders(letter):  # template: embed the whole font, see embed_full_font
+        for font_name in {line.font for line in lines}:
+            embed_full_font(pdf, font_name)
     pdf.setTitle(letter.get("subject") or "Brief")
     pdf.setAuthor(letter["sender"].get("name", ""))
     for page in range(1, pages + 1):

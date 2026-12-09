@@ -24,9 +24,9 @@ Ask the user which way they want if the list is in between.
 ## Way 2: template with placeholders
 
 Render the letter **without `recipient`**: the address window stays empty, briefsenden.com prints each
-recipient's address. Use placeholders where the text changes per recipient. The script switches to the
-standard font Helvetica for templates, because briefsenden.com sets a replaced value in the PDF's font only
-if that font contains every needed character.
+recipient's address. Use placeholders where the text changes per recipient. Embed the **complete** font
+(the example script does this for every letter with placeholders): briefsenden.com sets a replaced value in
+the PDF's font only if that font contains every needed character, otherwise in a fallback font.
 
 | Placeholder | Also | Becomes |
 |-------------|------|---------|

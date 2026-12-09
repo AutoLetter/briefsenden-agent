@@ -10,6 +10,11 @@ Creates a one- or multi-page A4 PDF letter. The recipient address sits exactly w
 it and where the window envelope shows it. Send the result with the `briefsenden` skill (preview, confirm,
 send with `addressInPdf: true`).
 
+This skill sets the **framework**: the zones briefsenden.com needs, what makes a good letter, and what to
+check. `scripts/brief_pdf.py` is a working **example** that meets all of it. Use it as is, or copy and adapt
+it (fonts, letterhead, layout) to the letter and to what the user wants, as long as the rules below hold.
+Everything marked "do not change" is fixed; everything else is your decision.
+
 ## Workflow
 
 1. **Collect the content.** Sender (name, street, postcode, city; optional phone, e-mail, web), recipient,
@@ -19,7 +24,7 @@ send with `addressInPdf: true`).
 3. **Write the text** in the right tone (see below). German by default (`"language": "de"`), English if the
    user writes English (`"language": "en"`). Date: today, unless the user wants another.
 4. **Show the draft** (recipient, subject, salutation, body) and let the user confirm or correct it.
-5. **Render the PDF** with the bundled script (Python with reportlab):
+5. **Render the PDF**, for example with the bundled script (Python with reportlab):
 
    ```bash
    pip install reportlab   # once, if missing
@@ -28,7 +33,11 @@ send with `addressInPdf: true`).
 
    It prints where the text, closing and signature ended up (stderr). It refuses layouts that break the
    address window or let a QR code cover text, with a clear error: fix the input, never move the address.
-6. **Look at the result** if you can render or view the PDF, especially with logo, footer or QR code.
+   If you adapt the script, keep its checks.
+6. **Check the result with PDF tools**, not by reading the file as Base64 or raw bytes: render page 1 as an
+   image and look at it, and extract the text to see that the address reads correctly. Use what is there (a
+   PDF skill or PDF viewer of the host, `pdftoppm`, PyMuPDF, pypdf) and install a tool if none is
+   (`pip install pypdf pymupdf`). Look especially at letterhead, logo, footer and QR codes.
 7. **Hand over** the PDF (file or download). To send it, use the `briefsenden` skill.
 
 No Python? Build the PDF with any tool you have (HTML/CSS to PDF, LaTeX, Typst, a PDF library) and follow
@@ -84,11 +93,26 @@ Legally relevant letters (cancellation, objection, reminder with deadline, setti
 latest day the letter should be sent so it arrives in time (post in Germany usually takes 1–3 working days),
 and mention that the `briefsenden` skill can send it as registered mail for proof.
 
-## Design
+## Design and fonts
 
-The script gives every letter a clean, modern look: Inter typeface, sender name in the accent colour, contact
-details below it, a thin accent rule, info block with muted labels. You decide which of these options fit
-the letter; keep private letters plain.
+A letter should look modern and professional: one clean typeface, generous white space, a calm letterhead,
+at most one accent colour, nothing decorative that competes with the text. Private letters stay plain.
+
+**Font.** Choose it by occasion or take the one the user asks for. A clean sans-serif suits most letters
+(the example uses Inter, bundled under SIL Open Font License); a classic serif suits very formal or
+traditional senders; a company's own font if the user provides it. Only embed fonts whose licence allows
+embedding (open-source fonts such as those on Google Fonts do; check others). Use 10–12 pt for the body.
+
+- **Single letters:** embed the font as a subset (only the characters used; the usual default). That keeps
+  the PDF small, which matters because it travels as Base64 when sent.
+- **Mail-merge templates** (`{{…}}` placeholders): embed the **complete** font. briefsenden.com sets the
+  replaced name in the PDF font only if that font contains every character, otherwise in a fallback font in
+  the middle of the line. The example does this automatically; the file gets large (~600 KB), which is fine
+  because the user uploads it on the website.
+- **Address field:** always Helvetica 9 pt (return line 6 pt), whatever the rest uses. briefsenden.com reads
+  and reprints it.
+
+**Options of the example script:**
 
 | Field | Use |
 |-------|-----|
@@ -97,9 +121,6 @@ the letter; keep private letters plain.
 | `footer` | Up to 3 columns, each up to 3 lines separated by `\n` (e.g. address, contact, bank details). For business letters; every page. |
 | `subject` | Optional. Leave it out for private letters. |
 | `info` | Pairs `[label, value]` right of the address (customer number, reference, "Ihr Zeichen"). Max. 7 plus the date. |
-
-The address field (return line and recipient) always stays in Helvetica 9 pt: briefsenden.com reads and
-reprints it.
 
 ## QR codes
 

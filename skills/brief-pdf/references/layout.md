@@ -60,9 +60,9 @@ Use real text (not an image) so the address can be read.
 
 - **Address field:** Helvetica 9 pt (return line 6 pt). Keep a standard font here; briefsenden.com reads and
   reprints it.
-- **Everything else:** Inter (SIL Open Font License, `assets/fonts/`), embedded as subset. Covers Latin,
-  Greek and Cyrillic. Other tools: any clean sans-serif works, embed it.
-- **Mail-merge templates** (text with `{{…}}` placeholders): Helvetica throughout. briefsenden.com sets a
-  replaced value in the PDF font only if that font has every glyph; an embedded subset usually does not, and
-  the value would end up in a different typeface.
+- **Everything else:** free choice, embedded. The example uses Inter (SIL Open Font License,
+  `assets/fonts/`, covers Latin, Greek and Cyrillic) as subset.
+- **Mail-merge templates** (text with `{{…}}` placeholders): embed the complete font. briefsenden.com sets a
+  replaced value in the PDF font only if that font has every glyph, otherwise in a fallback font. The example
+  puts ASCII and the Latin letters of names into the first subset, next to the placeholders.
 - Standard PDF fonts (Helvetica, Times, Courier) only cover Windows-1252 (ä, ö, ü, ß, € included).
