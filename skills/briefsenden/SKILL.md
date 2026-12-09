@@ -98,7 +98,8 @@ Find out what the user wants to send and what is already known. In parallel: `li
 `list_addresses` with the recipient's name if one is named and no address is given.
 
 - **The PDF.** A public HTTPS URL (`pdfUrl`) or the file as Base64 (`pdfBase64`), A4, at most 20 MB, at most
-  94 pages single-sided (188 duplex). No PDF yet? Write one with the `brief-pdf` skill, then come back here.
+  94 pages single-sided (188 duplex). In ChatGPT, pass a PDF the user uploaded in the chat as `pdfFile`;
+  ChatGPT fills in the file reference. No PDF yet? Write one with the `brief-pdf` skill, then come back here.
   Other page sizes only with `fitToA4: true`. Look into the PDF with PDF tools (the `brief-pdf` skill's
   `scripts/check_pdf.py` reports pages, page size and the address in the window; otherwise a PDF skill or
   viewer of the host, `pdftoppm`, PyMuPDF, pypdf). Never read a PDF as Base64 or raw bytes into the

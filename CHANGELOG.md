@@ -22,6 +22,8 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
 - Neues Skript `check_pdf.py`: prüft jedes PDF gegen Freimachungszone, Rand, linken Streifen und Adressfeld,
   liest die Anschrift im Fenster und rendert Seitenbilder mit eingezeichneten Zonen. Braucht PyMuPDF.
 - Review-Testfall Versand: Absender aus `list_sender_profiles`, nach `send_letter` folgt `get_letter`.
+- Skill `briefsenden`: in ChatGPT hochgeladene PDFs gehen als `pdfFile` an den Server. REST-Referenz mit
+  Vorschau (`POST /letters/preview`) und Versand als Multipart über `POST /letters`.
 
 ## 1.1.2
 
