@@ -20,6 +20,14 @@ nichts abgebucht.
 
 ## Installation
 
+**Am einfachsten:** Gib deinem KI-Agenten diesen Prompt. Er richtet sich selbst ein oder nennt dir die Schritte:
+
+```text
+Lies https://www.briefsenden.com/setup.md und verbinde briefsenden.com nach der Anleitung darin.
+```
+
+Oder von Hand:
+
 **ChatGPT:** Das Plugin im OpenAI-Verzeichnis ist in Vorbereitung. Bis dahin unter
 [chatgpt.com/plugins](https://chatgpt.com/plugins) → „Add custom MCP server“ die Adresse
 `https://www.briefsenden.com/mcp` eintragen und bei briefsenden.com anmelden.
@@ -80,6 +88,7 @@ PDFs with the address placed in the envelope window, state the price beforehand 
 letter status. You need a [briefsenden.com account](https://www.briefsenden.com/en/register); switch on test mode
 in the dashboard to try it without printing or charging.
 
+- Easiest: tell your agent "Read https://www.briefsenden.com/setup.md and connect briefsenden.com following the instructions in it."
 - ChatGPT: [chatgpt.com/plugins](https://chatgpt.com/plugins) → "Add custom MCP server" → `https://www.briefsenden.com/mcp`
 - Claude Code: `/plugin marketplace add gcwioro/briefsenden-agent`, then `/plugin install briefsenden@briefsenden`
 - Claude.ai / Claude Desktop: Settings → Connectors → custom connector `https://www.briefsenden.com/mcp`
