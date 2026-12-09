@@ -28,6 +28,9 @@ change" is fixed; everything else is your decision.
   Never invent addresses, customer numbers, contract numbers, amounts or deadlines; leave a fact out or ask.
 - **Good defaults, no design quiz.** Do not ask about fonts, colours or layout unless the user cares; pick
   what suits the occasion (`references/design.md`) and mention in one line what can be changed.
+- **Check the facts like a careful secretary.** Recompute sums, VAT and totals; check an IBAN's checksum
+  (mod 97); see that dates, weekdays and deadlines fit (a deadline in the past, a 31 November). Point out what
+  does not add up instead of silently changing the user's data.
 - **Show, don't describe.** Render early and show the result (preview image and link), not a JSON spec.
 - **Remember what was decided.** Later wishes change only what they name; everything else stays.
 

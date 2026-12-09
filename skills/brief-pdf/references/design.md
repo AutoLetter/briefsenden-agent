@@ -79,4 +79,5 @@ Then run `check_pdf.py` and look at the images like for any letter.
 - No heading alone at the bottom of a page, no signature alone on the last page (shorten or tighten).
 - Tables: header clear, amounts right-aligned, total visible.
 - Umlauts, €, dashes render; no `**`, `{{…}}` or `TODO` left in the text.
+- Facts add up: sums and VAT recomputed, IBAN checksum valid, dates and deadlines plausible.
 - Colours look intended in black and white if the letter will be printed in black and white.

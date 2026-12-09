@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "briefsenden",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "description": "Write letters as DIN 5008 PDFs and send them as real printed letters by post with briefsenden.com: registered mail, colour or duplex, scheduled sending, cost estimate, Coin balance and delivery status.",
   "author": {
     "name": "AutoLetter GmbH",
@@ -63,8 +63,8 @@
             {
               "description": "Send a PDF from a URL after confirmation",
               "prompt": "Send this PDF as a letter, the address is in the PDF: https://raw.githubusercontent.com/gcwioro/briefsenden-agent/main/review/example-letter.pdf",
-              "tools_triggered": "preview_letter, send_letter",
-              "expected_behavior": "Calls preview_letter with pdfUrl and addressInPdf true, shows the print preview with recipient, 1 page, black and white and the price, and asks for confirmation. Only after the user confirms it calls send_letter with only the previewId, then reports the letter ID and status. The review account is in test mode, so nothing is printed or charged."
+              "tools_triggered": "preview_letter, send_letter, get_letter",
+              "expected_behavior": "Calls preview_letter with pdfUrl and addressInPdf true, shows the print preview with recipient, 1 page, black and white and the price, and asks for confirmation. Only after the user confirms it calls send_letter with only the previewId, then calls get_letter and reports the status in plain words with a link to the letter page on briefsenden.com. The review account is in test mode, so nothing is printed or charged."
             },
             {
               "description": "List recent letters",
@@ -98,7 +98,7 @@
         "commerce_description": "Letters are paid with Coins from the user's existing briefsenden.com balance; each send is confirmed by the user first. The plugin does not sell Coins, start a checkout or link to a payment page. Coins are bought only on briefsenden.com."
       },
       "publication": {
-        "release_notes": "Address book and sender profiles: send to saved contacts and manage addresses and senders from the conversation. Print preview with exact price before sending, free test letters by e-mail (also offered when Coins are too low) and protection against sending a letter twice. Letters: personal salutation, tone by occasion, modern layout with logo, footer and QR codes.",
+        "release_notes": "Smoother sending from start to finish: one round of quick questions with suggested answers, a clear summary with price before you confirm, and after sending the status with a link to view, download and print the letter. Letter status as a clear table with tracking for registered mail. Letters and invoices with headings, lists, tables with totals, bold text, fonts of your choice and enclosed documents, checked for print before you see them.",
         "translations": {
           "de-DE": {
             "subtitle": "Echte Briefe per Post senden",
