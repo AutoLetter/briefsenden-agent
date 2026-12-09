@@ -2,7 +2,8 @@
   "mcpServers": {
     "briefsenden": {
       "type": "http",
-      "url": "https://www.briefsenden.com/mcp"
+      "url": "https://www.briefsenden.com/mcp",
+      "headers": { "X-Briefsenden-Agent": "claude" }
     }
   }
 }

@@ -38,6 +38,7 @@ An API key (`X-Api-Key: bv_test_…` or `bv_live_…`) or an OAuth 2.0 access to
    ```bash
    curl -s -X POST https://www.briefsenden.com/api/v1/letters/preview \
      -H "X-Api-Key: $BRIEFSENDEN_API_KEY" \
+     -H "X-Briefsenden-Agent: claude" \
      -F "file=@brief.pdf" \
      --form-string "recipientLine1=Max Mustermann" \
      --form-string "recipientLine2=Musterstraße 1" \
@@ -49,6 +50,8 @@ An API key (`X-Api-Key: bv_test_…` or `bv_live_…`) or an OAuth 2.0 access to
      > preview.json
    ```
 
+   - `X-Briefsenden-Agent` names you as the source of the letter: `claude`, `chatgpt`, `codex`, `gemini` or
+     your own name. Send it on every `POST`.
    - Address already in the PDF window (made with `brief-pdf`): drop the `recipient*` fields and send
      `--form-string "addressInPdf=true"`.
    - More fields, with the same values as the MCP tools: `color` (`BW`, `COLOR`), `duplex` (`SIMPLEX`,
@@ -70,6 +73,7 @@ An API key (`X-Api-Key: bv_test_…` or `bv_live_…`) or an OAuth 2.0 access to
    curl -s -X POST https://www.briefsenden.com/api/v1/letters \
      -H "X-Api-Key: $BRIEFSENDEN_API_KEY" \
      -H "Idempotency-Key: 6f1c2b3a-0d4e-4f5a-9b8c-7d6e5f4a3b2c" \
+     -H "X-Briefsenden-Agent: claude" \
      -F "file=@brief.pdf" \
      --form-string "recipientLine1=Max Mustermann" \
      …same fields as the preview…
