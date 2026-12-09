@@ -4,6 +4,9 @@
     "name": "AutoLetter GmbH",
     "url": "https://www.briefsenden.com"
   },
+  "metadata": {
+    "description": "briefsenden.com: write letters as DIN 5008 PDFs and send them by post from your agent."
+  },
   "plugins": [
     {
       "name": "briefsenden",
