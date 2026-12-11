@@ -10,7 +10,8 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
   Neuverbinden auf und nennt, dass die Zustimmungsseite „Briefe versenden“ zeigen muss. Hilft das nicht, schlägt er
   kein weiteres Neuverbinden vor, sondern bietet den Versand über die Senden-Seite oder den E-Mail-Eingang an und
   verweist mit dem Fehlertext an den Support.
-- `references/rest-api.md`: OAuth-Token mit allen Scopes auf einmal anfordern, nicht nur Versand und Guthaben.
+- Skill `briefsenden`: Beim Verbinden, Neuverbinden und beim eigenen Token fordert der Agent immer alle Scopes der
+  Tools auf einmal an, nie nur Lesen oder nur den gerade fehlenden. `references/rest-api.md` und README ebenso.
 - Skill `briefsenden`: Straße, Hausnummer und PLZ des Empfängers Zeichen für Zeichen mit der Quelle vergleichen.
 
 ## 1.3.1

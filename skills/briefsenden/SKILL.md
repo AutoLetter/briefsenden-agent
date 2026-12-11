@@ -61,6 +61,13 @@ If the tools are missing, the MCP server is not connected: tell the user to add
 `https://www.briefsenden.com/mcp` as MCP server (see the README of this plugin) and sign in. Older servers lack
 some tools (preview, address book, sender profiles); then work without them (fallback below).
 
+**Always request all permissions.** Whenever you connect, reconnect or get a token yourself, ask for every
+scope of the tools at once, never only reading or only what the current task needs: `letters:read
+letters:write balance:read sender-profiles:read sender-profiles:write addresses:read addresses:write`. If the
+client lets you or the user pick scopes or permissions, pick all of them. Tell the user that the consent page
+should list sending letters, the address book and sender profiles, and that they agree there once. A
+connection with fewer permissions fails at the first letter (see "Missing permission").
+
 **Not available as MCP tool:** mail merge with CSV upload, webhooks, cancelling a letter, buying Coins. Do not
 look for such tools and do not fall back to the REST API for them; link the matching page instead (below).
 A letter that is still waiting (`QUEUED`, `SCHEDULED`) can be cancelled, sent now or rescheduled on its letter
@@ -268,7 +275,8 @@ additional permissions".
    agree there, then repeat the call once.
 2. Otherwise ask the user to reconnect **once**: Claude.ai and Claude Desktop: Settings → Connectors →
    briefsenden → Disconnect, then Connect. ChatGPT: remove and add the connector again. Claude Code: `/mcp` →
-   briefsenden → re-authenticate. On the consent page, "Briefe versenden" must be listed before agreeing.
+   briefsenden → re-authenticate. Request all scopes again (above), not only the missing one. On the consent
+   page, "Briefe versenden" must be listed before agreeing.
 3. Still missing after that: do not suggest reconnecting again. Tell the user the letter is ready and offer the
    ways that do not need this connection, as choices: **upload the PDF on the send page**
    (`https://www.briefsenden.com/dashboard/senden`, same options, registered mail included), or **e-mail the PDF
