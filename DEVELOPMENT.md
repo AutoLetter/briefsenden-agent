@@ -41,7 +41,8 @@ Die Tools selbst kommen vom MCP-Server `https://www.briefsenden.com/mcp` aus dem
 - **Links:** `skills/briefsenden/SKILL.md` (Abschnitt „Links“) und `references/presentation.md` bauen Links selbst,
   kein Tool liefert URLs: Briefseite `/dashboard/briefe/{id}` (Vorschau, PDF-Download, Stornieren solange wartend),
   `/dashboard/briefe`, `/dashboard/adressbuch`, `/dashboard/absenderprofile`, `/dashboard/senden?modus=serie`,
-  `/dashboard/einstellungen/testmodus` (Router `briefversand-frontend/src/router/index.ts`) und die
+  `/dashboard/einstellungen/testmodus`, `/dashboard/senden` und `/dashboard/email-eingang/einrichtung` (Ausweg ohne
+  Versandrecht), `/kontakt` (Router `briefversand-frontend/src/router/index.ts`) und die
   DHL-Sendungsverfolgung mit `trackingNumber` wie `TrackingNumber.vue`. Nie die Guthabenseite verlinken (§ 5.1).
 - **OAuth:** `mcp.json` nennt `/api/oauth/authorize`, `/api/oauth/token`, `/api/oauth/register`.
 

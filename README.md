@@ -64,7 +64,7 @@ npx skills add AutoLetter/briefsenden-agent
 ```
 
 Dann den MCP-Server im Agenten eintragen: Streamable HTTP, Adresse `https://www.briefsenden.com/mcp`, Anmeldung
-per OAuth. Alternativ ein API-Key aus dem Dashboard im Header `X-Api-Key`; ohne MCP-Server versendet der Agent
+per OAuth mit allen Berechtigungen (Briefe versenden, Adressbuch, Absenderprofile). Alternativ ein API-Key aus dem Dashboard im Header `X-Api-Key`; ohne MCP-Server versendet der Agent
 dann direkt über die REST-API.
 
 Alle Tools und Parameter: [briefsenden.com/api-schnittstelle/mcp](https://www.briefsenden.com/api-schnittstelle/mcp).
