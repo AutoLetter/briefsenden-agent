@@ -646,7 +646,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("input", type=Path, help="letter as JSON (see ../assets/example-letter.json)")
     parser.add_argument("output", type=Path, help="PDF file to write")
-    parser.add_argument("--base64", action="store_true", help="also print the PDF as Base64 for send_letter(pdfBase64)")
+    parser.add_argument("--base64", action="store_true", help="fallback only: also print the PDF as Base64 for send_letter(pdfBase64); prefer create_upload")
     args = parser.parse_args()
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")  # letter text in messages, also on Windows consoles
     try:
