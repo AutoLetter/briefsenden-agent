@@ -95,14 +95,11 @@ Die CI (`.github/workflows/test.yml`) führt Tests und JSON-Prüfung bei jedem P
    kurze Zusammenfassung davon setzen.
 4. **Prüfen:** `python scripts/package.py` (gleiche Versionen, CHANGELOG-Abschnitt, gültiges JSON) und
    `claude plugin validate .`.
-5. **Committen und taggen:**
-   ```bash
-   git commit -am "chore: Version X.Y.Z"
-   git tag vX.Y.Z
-   git push origin main vX.Y.Z
-   ```
-6. **Release:** Der Workflow `.github/workflows/release.yml` läuft beim Tag. Er testet, prüft Tag gegen Version,
-   baut `briefsenden-plugin-X.Y.Z.zip` und legt das GitHub-Release mit dem CHANGELOG-Abschnitt und dem ZIP an.
+5. **Committen** (im PR oder direkt) und nach `main` bringen. Einen Tag braucht es nicht.
+6. **Release:** Der Workflow `.github/workflows/release.yml` läuft bei jedem Push auf `main`. Gibt es für die Version
+   aus `plugin.json` noch kein Release, testet er, baut `briefsenden-plugin-X.Y.Z.zip` und legt das GitHub-Release
+   samt Tag `vX.Y.Z` mit dem CHANGELOG-Abschnitt und dem ZIP an; sonst endet er ohne Änderung. Ein von Hand gepushter
+   Tag `vX.Y.Z` löst ihn ebenfalls aus.
 7. **Skills-Index auf briefsenden.com:** Im Haupt-Repo `AGENT_SKILLS_SOURCE.ref` in
    `briefversand-frontend/src/plugins/agent-skills.ts` auf den neuen Tag heben (PR).
 8. **Verteilen:**

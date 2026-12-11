@@ -1,34 +1,58 @@
-# Tag vX.Y.Z pushen: Tests, Versionsprüfung, ZIP bauen, GitHub-Release mit ZIP und CHANGELOG-Abschnitt.
+# Push auf main mit neuer Version in plugin.json oder Tag vX.Y.Z: Tests, Versionsprüfung, ZIP bauen, GitHub-Release
+# mit ZIP und CHANGELOG-Abschnitt. Auf main legt das Release den Tag selbst an; gibt es die Version schon, passiert nichts.
 name: release
 on:
   push:
+    branches: [main]
     tags: ["v*.*.*"]
 permissions:
   contents: write
+concurrency:
+  group: release
+  cancel-in-progress: false
 jobs:
   release:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: pip install reportlab pypdf pymupdf
-      - run: python -m unittest discover tests -v
-      - name: ZIP bauen
-        id: zip
-        run: echo "path=$(python scripts/package.py --tag "$GITHUB_REF_NAME")" >> "$GITHUB_OUTPUT"
-      - name: Release-Text aus CHANGELOG.md
-        run: |
-          version="${GITHUB_REF_NAME#v}"
-          awk -v v="## $version" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
-      - name: GitHub-Release
+      - name: Tag bestimmen
+        id: tag
         env:
           GH_TOKEN: ${{ github.token }}
-        # Draft schon vorhanden (Tag beim Veröffentlichen angelegt): nur das ZIP aktualisieren.
         run: |
-          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
-            gh release upload "$GITHUB_REF_NAME" "${{ steps.zip.outputs.path }}" --clobber
+          if [ "$GITHUB_REF_TYPE" = tag ]; then tag="$GITHUB_REF_NAME"; else tag="v$(jq -r .version plugin.json)"; fi
+          echo "name=$tag" >> "$GITHUB_OUTPUT"
+          # Auf main nur, wenn es für diese Version noch kein Release gibt (sonst jeder Merge ohne Versionssprung)
+          if [ "$GITHUB_REF_TYPE" != tag ] && gh release view "$tag" > /dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.tag.outputs.skip != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: steps.tag.outputs.skip != 'true'
+        run: pip install reportlab pypdf pymupdf
+      - if: steps.tag.outputs.skip != 'true'
+        run: python -m unittest discover tests -v
+      - name: ZIP bauen
+        if: steps.tag.outputs.skip != 'true'
+        id: zip
+        run: echo "path=$(python scripts/package.py --tag "${{ steps.tag.outputs.name }}")" >> "$GITHUB_OUTPUT"
+      - name: Release-Text aus CHANGELOG.md
+        if: steps.tag.outputs.skip != 'true'
+        run: |
+          version="${{ steps.tag.outputs.name }}"
+          awk -v v="## ${version#v}" '$0 == v {on=1; next} /^## / {on=0} on' CHANGELOG.md > notes.md
+      - name: GitHub-Release
+        if: steps.tag.outputs.skip != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.tag.outputs.name }}
+        # Release schon vorhanden (Tag beim Veröffentlichen angelegt): nur das ZIP aktualisieren. Sonst legt
+        # --target den Tag auf diesen Commit (ein vom GITHUB_TOKEN angelegter Tag startet keinen weiteren Lauf).
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "${{ steps.zip.outputs.path }}" --clobber
           else
-            gh release create "$GITHUB_REF_NAME" "${{ steps.zip.outputs.path }}" --title "$GITHUB_REF_NAME" --notes-file notes.md
+            gh release create "$TAG" "${{ steps.zip.outputs.path }}" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md
           fi
