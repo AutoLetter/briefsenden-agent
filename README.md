@@ -42,7 +42,7 @@ Oder von Hand:
 **Claude Code**
 
 ```text
-/plugin marketplace add gcwioro/briefsenden-agent
+/plugin marketplace add AutoLetter/briefsenden-agent
 /plugin install briefsenden@briefsenden
 ```
 
@@ -54,13 +54,13 @@ Danach `/mcp` öffnen und bei `briefsenden` anmelden.
 **Codex, Cursor und andere Agenten mit [Agent Plugins](https://agent-plugins.org)**
 
 ```bash
-npx plugins add gcwioro/briefsenden-agent
+npx plugins add AutoLetter/briefsenden-agent
 ```
 
 **Nur die Skills** (für Agenten mit Agent Skills, z. B. Gemini CLI oder GitHub Copilot)
 
 ```bash
-npx skills add gcwioro/briefsenden-agent
+npx skills add AutoLetter/briefsenden-agent
 ```
 
 Dann den MCP-Server im Agenten eintragen: Streamable HTTP, Adresse `https://www.briefsenden.com/mcp`, Anmeldung
@@ -100,10 +100,10 @@ in the dashboard to try it without printing or charging.
 
 - Easiest: tell your agent "Read https://www.briefsenden.com/setup.md and connect briefsenden.com following the instructions in it."
 - ChatGPT: [chatgpt.com/plugins](https://chatgpt.com/plugins) → "Add custom MCP server" → `https://www.briefsenden.com/mcp`
-- Claude Code: `/plugin marketplace add gcwioro/briefsenden-agent`, then `/plugin install briefsenden@briefsenden`
+- Claude Code: `/plugin marketplace add AutoLetter/briefsenden-agent`, then `/plugin install briefsenden@briefsenden`
 - Claude.ai / Claude Desktop: Settings → Connectors → custom connector `https://www.briefsenden.com/mcp`
-- Codex, Cursor and other Agent Plugins clients: `npx plugins add gcwioro/briefsenden-agent`
-- Skills only: `npx skills add gcwioro/briefsenden-agent`, plus the MCP server `https://www.briefsenden.com/mcp`
+- Codex, Cursor and other Agent Plugins clients: `npx plugins add AutoLetter/briefsenden-agent`
+- Skills only: `npx skills add AutoLetter/briefsenden-agent`, plus the MCP server `https://www.briefsenden.com/mcp`
 
 Docs: [briefsenden.com/en/api-docs/mcp](https://www.briefsenden.com/en/api-docs/mcp) ·
 Support: [briefsenden.com/en/contact](https://www.briefsenden.com/en/contact)

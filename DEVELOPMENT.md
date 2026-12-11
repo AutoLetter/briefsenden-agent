@@ -158,9 +158,9 @@ Offen vor der ersten Einreichung:
 
 | Verzeichnis | Weg |
 |-------------|-----|
-| Claude Code, eigener Marketplace | dieses Repo (`/plugin marketplace add gcwioro/briefsenden-agent`) |
+| Claude Code, eigener Marketplace | dieses Repo (`/plugin marketplace add AutoLetter/briefsenden-agent`) |
 | Anthropic-Verzeichnis `claude-plugins-official` | Einreichung über das Formular von Anthropic (<https://docs.claude.com/en/docs/claude-code/plugin-marketplaces>) |
-| skills.sh (Vercel) | listet Skills, sobald sie per `npx skills add gcwioro/briefsenden-agent` installiert werden |
+| skills.sh (Vercel) | listet Skills, sobald sie per `npx skills add AutoLetter/briefsenden-agent` installiert werden |
 | SkillsMP | durchsucht GitHub selbst nach `SKILL.md` |
 | Cursor Marketplace | Einreichung über cursor.com, Paket = dieses Repo (Agent Plugins) |
 | MCP Registry | `com.briefsenden/mcp`, im Haupt-Repo (`docs/mcp-registry/`, Workflow `mcp-registry.yml`) |

@@ -3,6 +3,12 @@
 Versionen nach [SemVer](https://semver.org/lang/de/). Der Abschnitt der jeweiligen Version ist der Text des
 GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.json`.
 
+## 1.3.1
+
+- Das Repo liegt jetzt unter `AutoLetter/briefsenden-agent`. Links und Installationsbefehle in `plugin.json`,
+  `README.md` und `DEVELOPMENT.md` zeigen auf die neue Adresse; die alte leitet weiter. Keine Änderung an den
+  Skills.
+
 ## 1.3.0
 
 - Skill `briefsenden`: `preview_letter` bekommt `agent` mit dem Produktnamen des Assistenten, REST-Aufrufe den
