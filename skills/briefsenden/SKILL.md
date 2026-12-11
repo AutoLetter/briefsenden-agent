@@ -258,10 +258,11 @@ Explain what went wrong in one sentence, say what you do or what the user can ch
 
 ## Missing permission
 
-Each sign-in grants only the permissions shown on the briefsenden.com consent page. Reading and prices come first;
-`preview_letter` and `send_letter` need the permission "Briefe versenden" / "Send letters" (scope `letters:write`),
-the sender and address tools their own. A tool without its permission fails with "insufficient scope" or, in
-Claude, "This connector requires additional permissions".
+A connection has the permissions listed on the briefsenden.com consent page when it was made. The server asks for
+all tool permissions at once; older connections, or clients that ask for less, may lack one. `preview_letter`
+and `send_letter` need "Briefe versenden" / "Send letters" (scope `letters:write`), the sender and address tools
+their own. A tool without its permission fails with "insufficient scope" or, in Claude, "This connector requires
+additional permissions".
 
 1. Many clients ask for the missing permission on their own and open the sign-in page again: let the user
    agree there, then repeat the call once.

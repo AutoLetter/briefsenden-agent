@@ -7,7 +7,8 @@ webhooks are not part of this skill. Base URL: `https://www.briefsenden.com/api/
 ## Credential
 
 An API key (`X-Api-Key: bv_test_…` or `bv_live_…`) or an OAuth 2.0 access token
-(`Authorization: Bearer …`, scopes `letters:write`, `letters:read`, `balance:read`). How to get one:
+(`Authorization: Bearer …`). Request all scopes at once, so the user agrees only once: `letters:read letters:write
+balance:read sender-profiles:read sender-profiles:write addresses:read addresses:write`. How to get one:
 <https://www.briefsenden.com/auth.md>.
 
 - Read the key from the environment variable `BRIEFSENDEN_API_KEY`. Never write it into files, scripts,
