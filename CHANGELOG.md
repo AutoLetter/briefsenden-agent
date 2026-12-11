@@ -3,6 +3,15 @@
 Versionen nach [SemVer](https://semver.org/lang/de/). Der Abschnitt der jeweiligen Version ist der Text des
 GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.json`.
 
+## 1.3.2
+
+- Skill `briefsenden`: neuer Abschnitt „Missing permission“. Fehlt der Verbindung das Recht zum Versand
+  (`letters:write`, in Claude „This connector requires additional permissions“), fordert der Agent einmal zum
+  Neuverbinden auf und nennt, dass die Zustimmungsseite „Briefe versenden“ zeigen muss. Hilft das nicht, schlägt er
+  kein weiteres Neuverbinden vor, sondern bietet den Versand über die Senden-Seite oder den E-Mail-Eingang an und
+  verweist mit dem Fehlertext an den Support.
+- Skill `briefsenden`: Straße, Hausnummer und PLZ des Empfängers Zeichen für Zeichen mit der Quelle vergleichen.
+
 ## 1.3.1
 
 - Das Repo liegt jetzt unter `AutoLetter/briefsenden-agent`. Links und Installationsbefehle in `plugin.json`,

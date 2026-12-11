@@ -146,7 +146,9 @@ name (`ChatGPT`, `Claude`, `Codex`, `Gemini`, or your own name): the user sees i
   `previewId` nothing can be sent.
 - `warnings`: mention them in plain words, with your suggestion.
 - Compare `recipient` with the address you intended. If the address read from the PDF differs, show both and
-  ask.
+  ask. Check street, house number and postcode character by character against the source (the user's
+  message, the address book, the letter you answer): a wrong digit is printed as it is and cannot be fixed
+  after printing.
 
 ### 4. Summary and confirmation
 
@@ -251,7 +253,30 @@ Explain what went wrong in one sentence, say what you do or what the user can ch
 | "already being sent" (409) | The letter is on its way; show it with `list_letters`/`get_letter`, never send again. |
 | Too many open previews / 429 | Wait briefly and retry once; then tell the user. |
 | Not enough Coins | See below. |
+| "requires additional permissions", "insufficient scope", "lacks the scope …" | The connection may not send yet. See "Missing permission" below. |
 | Unknown error | Quote the message briefly in the user's language, suggest the next step, never guess that a letter was sent: check with `list_letters`. |
+
+## Missing permission
+
+Each sign-in grants only the permissions shown on the briefsenden.com consent page. Reading and prices come first;
+`preview_letter` and `send_letter` need the permission "Briefe versenden" / "Send letters" (scope `letters:write`),
+the sender and address tools their own. A tool without its permission fails with "insufficient scope" or, in
+Claude, "This connector requires additional permissions".
+
+1. Many clients ask for the missing permission on their own and open the sign-in page again: let the user
+   agree there, then repeat the call once.
+2. Otherwise ask the user to reconnect **once**: Claude.ai and Claude Desktop: Settings → Connectors →
+   briefsenden → Disconnect, then Connect. ChatGPT: remove and add the connector again. Claude Code: `/mcp` →
+   briefsenden → re-authenticate. On the consent page, "Briefe versenden" must be listed before agreeing.
+3. Still missing after that: do not suggest reconnecting again. Tell the user the letter is ready and offer the
+   ways that do not need this connection, as choices: **upload the PDF on the send page**
+   (`https://www.briefsenden.com/dashboard/senden`, same options, registered mail included), or **e-mail the PDF
+   to the account's inbound address** (`https://www.briefsenden.com/dashboard/email-eingang/einrichtung`; the
+   recipient address must be in the PDF window, options come from that page's defaults; not active on every
+   account). Hand over the PDF and the recipient lines so the user can copy them, and point to support
+   (`https://www.briefsenden.com/kontakt`) with the exact error text.
+
+Read-only tools keep working meanwhile: status, balance and prices need no new sign-in.
 
 ## Not enough Coins
 
