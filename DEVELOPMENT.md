@@ -152,6 +152,37 @@ Offen vor der ersten Einreichung:
   keine weiteren Felder. Scheitert ein anderer Client daran, meldet sich das beim Installieren.
 - Kategorie `Productivity` gegen die Liste im Dashboard prüfen.
 
+## Vorgaben von OpenAI (geprüft 11.12.2026)
+
+Aus <https://developers.openai.com/plugins> (concepts/plugins, build/skills, build/plugins, deploy/connect-chatgpt,
+deploy/submission, guides/submit-claude-plugin). Vor einer Einreichung dort neu lesen, die Seiten ändern sich.
+
+- **Aufbau:** Ein Plugin ist Skills plus höchstens ein verbundener MCP-Server; Tools, Anmeldung und UI gehören zum
+  Server („UI and authentication remain part of the MCP server integration“). Das ZIP enthält `plugin.json`, `mcp.json`,
+  `skills/` und `assets/` in der Wurzel, nie Zugangsdaten oder Hinweise für Prüfer, keine Hooks und keine `apps`.
+- **Grenzen in `plugin.json`:** `name` ≤ 64, `description` ≤ 4000, höchstens 25 `keywords`; `displayName` ≤ 30,
+  `shortDescription` ≤ 30, `longDescription` ≤ 4000, `developerName` ≤ 80, höchstens 20 `capabilities` mit je ≤ 120,
+  höchstens drei `defaultPrompt` mit je ≤ 128, Listen-URLs ≤ 1024; Icons quadratisch, mindestens 48 px, höchstens 5 MiB.
+  Übersetzungen: `subtitle` ≤ 30, `description` ≤ 4000; das Verzeichnis zeigt sie noch nicht an.
+  `scripts/package.py` prüft diese Grenzen bisher nicht.
+- **Review:** fünf positive und drei negative Testfälle, ein Demo-Video, Release Notes; Zugangsdaten nur im Dashboard.
+- **Skills:** Pflicht sind `name` und `description` im Frontmatter; die Beschreibung entscheidet, wann das Modell den
+  Skill erwägt. `SKILL.md` knapp halten, Details nach `references/`, Vorlagen nach `assets/`, `scripts/` nur für
+  Berechnung oder Dateiverarbeitung. Braucht ein Skill den MCP-Server, verlangt die Doku die Abhängigkeit in
+  `agents/openai.yaml` (`dependencies.tools` mit `type: "mcp"`, `value`, `transport: "streamable_http"`, `url`):
+  **fehlt hier noch**, die Bedeutung von `value` vorher in der Doku klären.
+- **Nicht belegt:** in welcher Umgebung Skill-Skripte laufen und ob sie ins Netz dürfen. Der Upload per `curl` an die
+  `uploadUrl` von `create_upload` kann in ChatGPT also scheitern; der Skill muss den Ausweichweg (`pdfFile`,
+  `pdfUrl`, `pdfBase64`) behalten. Zu Base64, Uploads und Dateigrößen sagt die Doku nichts.
+- **Updates:** Texte, Assets und Skills brauchen ein neues ZIP mit neuer Version. Den MCP-Server scannt OpenAI
+  täglich; neue Tools gelten erst nach Prüfung, bis dahin bleiben die freigegebenen Schemas maßgeblich. Der Server
+  darf freigegebene Tools und Parameter deshalb nicht entfernen oder umbenennen.
+- **Claude-Plugin bei OpenAI:** Das Portal wandelt `.claude-plugin/plugin.json` um, verlässt sich aber nicht auf
+  `.mcp.json` oder `marketplace.json`; Freigaben aus Claude-Verzeichnissen gelten nicht. Wir reichen das portable Paket
+  (`plugin.json` + `mcp.json`) ein.
+- **Beispiel-Repo `openai/openai-apps-sdk-examples`:** älter als die Doku (`text/html+skybridge`, Assets von einer
+  `BASE_URL`, SSE im Node-Server). Kein Vorbild für MIME-Typ und Auslieferung; maßgeblich ist build/chatgpt-ui.
+
 ## Weitere Verzeichnisse
 
 | Verzeichnis | Weg |
