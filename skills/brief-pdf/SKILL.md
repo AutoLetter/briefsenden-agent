@@ -185,7 +185,7 @@ should be sent to arrive in time (post in Germany usually takes 1–3 working da
 
 - One typeface for the letter, 10–12 pt body. Inter (bundled, SIL Open Font License) suits most letters;
   Times or a serif the user provides suits very formal or traditional senders.
-- **Single letters:** the font is embedded as a subset (small file, it may travel as Base64).
+- **Single letters:** the font is embedded as a subset (small file).
 - **Mail-merge templates** (`{{…}}` placeholders): the script embeds the **complete** font automatically,
   because briefsenden.com sets a replaced name in the PDF font only if that font has every character.
 - **Address field:** always Helvetica 9 pt (return line 6 pt), whatever the rest uses. briefsenden.com reads

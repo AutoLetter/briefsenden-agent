@@ -75,7 +75,7 @@ def check(path: Path) -> tuple[list[str], list[str], list[str]]:
     if size > MAX_BYTES:
         errors.append(f"File is {size / 1024 / 1024:.1f} MB; briefsenden.com takes at most 20 MB.")
     elif size > 5 * 1024 * 1024:
-        warnings.append("Large file: send it as pdfUrl or file upload rather than pdfBase64.")
+        warnings.append("Large file: send it with create_upload (pdfUploadId) or as pdfUrl, not as pdfBase64.")
 
     for number, page in enumerate(doc, 1):
         w, h = page.rect.width / MM, page.rect.height / MM

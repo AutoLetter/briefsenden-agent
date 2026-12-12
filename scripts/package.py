@@ -41,10 +41,40 @@ def check() -> str:
     for case in load("plugin.json")["extensions"]["com.openai"]["review"]["test_cases"]["positive"]:
         if not isinstance(case.get("tools_triggered"), str):  # ChatGPT rejects arrays: "a, b"
             sys.exit(f"error: tools_triggered must be a string: {case.get('description')}")
+    check_coupling()
     changelog = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     if f"## {version}" not in changelog:
         sys.exit(f"error: CHANGELOG.md has no section '## {version}'")
     return version
+
+
+def check_coupling() -> None:
+    """The Claude manifests and the skill dependency repeat values of plugin.json and mcp.json: they must agree."""
+    plugin, claude = load("plugin.json"), load(".claude-plugin/plugin.json")
+    # description and keywords may be shorter for Claude; everything else that both name is the same fact
+    for field in ("name", "author", "homepage", "repository", "license"):
+        if plugin.get(field) != claude.get(field):
+            sys.exit(f"error: {field} differs between plugin.json and .claude-plugin/plugin.json")
+    if not set(claude.get("keywords", [])) <= set(plugin["keywords"]):
+        sys.exit("error: .claude-plugin/plugin.json has keywords that plugin.json lacks")
+    if claude.get("privacyPolicyUrl") != plugin["extensions"]["com.openai"]["interface"]["privacyPolicyURL"]:
+        sys.exit("error: privacy policy URL differs between plugin.json and .claude-plugin/plugin.json")
+
+    listed = load(".claude-plugin/marketplace.json")["plugins"]
+    if [(entry["name"], entry["description"]) for entry in listed] != [(claude["name"], claude["description"])]:
+        sys.exit("error: .claude-plugin/marketplace.json does not list the plugin with its name and description")
+
+    servers, claude_servers = load("mcp.json")["mcpServers"], load(".mcp.json")["mcpServers"]
+    urls = {name: server["url"] for name, server in servers.items()}
+    if urls != {name: server["url"] for name, server in claude_servers.items()}:
+        sys.exit("error: mcp.json and .mcp.json name different servers or URLs")
+
+    # Skills that need the MCP server declare it in agents/openai.yaml (OpenAI: build/skills)
+    for file in sorted((ROOT / "skills").glob("*/agents/openai.yaml")):
+        text = file.read_text(encoding="utf-8")
+        declared = dict(zip(re.findall(r'^\s+value: "([^"]+)"$', text, re.M), re.findall(r'^\s+url: "([^"]+)"$', text, re.M)))
+        if not declared or any(urls.get(name) != url for name, url in declared.items()):
+            sys.exit(f"error: {file.relative_to(ROOT).as_posix()} names an MCP server or URL that mcp.json lacks")
 
 
 def build(version: str) -> Path:

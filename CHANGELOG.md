@@ -3,6 +3,18 @@
 Versionen nach [SemVer](https://semver.org/lang/de/). Der Abschnitt der jeweiligen Version ist der Text des
 GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.json`.
 
+## 1.4.0
+
+- Skill `briefsenden`: Ein lokales PDF geht nicht mehr als Base64 durch das Gespräch. Der Agent ruft `create_upload`
+  (MCP-Server ab 1.4.0), lädt die Datei per `curl -T` an die einmalige `uploadUrl` und nennt nur die `uploadId`
+  (`pdfUploadId`, für Briefköpfe `letterheadUploadId`). `pdfBase64` bleibt der Ausweichweg, wenn das Tool fehlt oder
+  der Agent die Adresse nicht erreicht.
+- Skill `brief-pdf`: `--base64` und der Hinweis von `check_pdf.py` verweisen auf den Upload.
+- Skill `briefsenden`: `agents/openai.yaml` nennt den MCP-Server als Abhängigkeit, wie OpenAI es für Skills mit
+  MCP-Tools verlangt.
+- `scripts/package.py` prüft, dass die Manifeste für OpenAI und Claude, die beiden MCP-Konfigurationen und
+  `agents/openai.yaml` zueinander passen.
+
 ## 1.3.2
 
 - Skill `briefsenden`: neuer Abschnitt „Missing permission“. Fehlt der Verbindung das Recht zum Versand

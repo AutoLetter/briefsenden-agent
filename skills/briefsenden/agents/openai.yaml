@@ -1,0 +1,7 @@
+dependencies:
+  tools:
+    - type: "mcp"
+      value: "briefsenden"
+      description: "briefsenden.com MCP server: preview, send and track letters, address book, sender profiles"
+      transport: "streamable_http"
+      url: "https://www.briefsenden.com/mcp"

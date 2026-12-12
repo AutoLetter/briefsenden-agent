@@ -104,14 +104,22 @@ A PDF made in this conversation is also a file the user can open: hand it over t
 Find out what the user wants to send and what is already known. In parallel: `list_sender_profiles` and
 `list_addresses` with the recipient's name if one is named and no address is given.
 
-- **The PDF.** A public HTTPS URL (`pdfUrl`) or the file as Base64 (`pdfBase64`), A4, at most 20 MB, at most
-  94 pages single-sided (188 duplex). In ChatGPT, pass a PDF the user uploaded in the chat as `pdfFile`;
-  ChatGPT fills in the file reference. No PDF yet? Write one with the `brief-pdf` skill, then come back here.
+- **The PDF.** A4, at most 20 MB, at most 94 pages single-sided (188 duplex). Never send it as Base64 while
+  another way works:
+  - A PDF with a public HTTPS URL: `pdfUrl`.
+  - A local file: call `create_upload`, upload the file as binary data to the returned `uploadUrl`
+    (`curl -T letter.pdf "<uploadUrl>"`, HTTP PUT, no credentials), then pass the `uploadId` as `pdfUploadId`.
+    The URL takes one file within 15 minutes; the uploaded file can be used for 30 minutes, also for a
+    second `preview_letter`. A letterhead for a sender profile goes the same way (`letterheadUploadId`).
+  - In ChatGPT, pass a PDF the user uploaded in the chat as `pdfFile`; ChatGPT fills in the file reference.
+  - Fallback only, if the server has no `create_upload` tool or you cannot reach the `uploadUrl` (no shell,
+    no network access): `pdfBase64` (e.g. `brief_pdf.py --base64`), without showing or repeating it.
+
+  No PDF yet? Write one with the `brief-pdf` skill, then come back here.
   Other page sizes only with `fitToA4: true`. Look into the PDF with PDF tools (the `brief-pdf` skill's
   `scripts/check_pdf.py` reports pages, page size and the address in the window; otherwise a PDF skill or
   viewer of the host, `pdftoppm`, PyMuPDF, pypdf). Never read a PDF as Base64 or raw bytes into the
-  conversation; produce Base64 only as the value of `pdfBase64` (e.g. `brief_pdf.py --base64`), without
-  showing or repeating it.
+  conversation.
 - **The recipient.** Either the address is in the PDF's window (DIN 5008, as `brief-pdf` makes it): pass
   `addressInPdf: true`. Or pass `recipientLine1`, `recipientLine2` (street), `recipientZip`, `recipientCity`,
   `recipientCountry` (ISO code, default `DE`).
