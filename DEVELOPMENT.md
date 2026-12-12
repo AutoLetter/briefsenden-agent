@@ -165,12 +165,18 @@ deploy/submission, guides/submit-claude-plugin). Vor einer Einreichung dort neu 
   höchstens drei `defaultPrompt` mit je ≤ 128, Listen-URLs ≤ 1024; Icons quadratisch, mindestens 48 px, höchstens 5 MiB.
   Übersetzungen: `subtitle` ≤ 30, `description` ≤ 4000; das Verzeichnis zeigt sie noch nicht an.
   `scripts/package.py` prüft diese Grenzen bisher nicht.
+- **Kopplung der Manifeste:** `scripts/package.py` bricht ab, wenn `plugin.json` und `.claude-plugin/plugin.json` in
+  `name`, `author`, `homepage`, `repository`, `license` oder der Datenschutz-URL abweichen, die Claude-Keywords keine
+  Teilmenge sind, `marketplace.json` das Plugin anders nennt, `mcp.json` und `.mcp.json` andere Server oder Adressen
+  nennen oder ein `agents/openai.yaml` einen Server nennt, den `mcp.json` nicht kennt (`tests/test_package.py`).
+  `description` und `keywords` dürfen für Claude kürzer sein.
 - **Review:** fünf positive und drei negative Testfälle, ein Demo-Video, Release Notes; Zugangsdaten nur im Dashboard.
 - **Skills:** Pflicht sind `name` und `description` im Frontmatter; die Beschreibung entscheidet, wann das Modell den
   Skill erwägt. `SKILL.md` knapp halten, Details nach `references/`, Vorlagen nach `assets/`, `scripts/` nur für
   Berechnung oder Dateiverarbeitung. Braucht ein Skill den MCP-Server, verlangt die Doku die Abhängigkeit in
   `agents/openai.yaml` (`dependencies.tools` mit `type: "mcp"`, `value`, `transport: "streamable_http"`, `url`):
-  **fehlt hier noch**, die Bedeutung von `value` vorher in der Doku klären.
+  `skills/briefsenden/agents/openai.yaml`. `value` ist laut Schema nur ein „Identifier“, die Beispiele von OpenAI
+  nehmen den Servernamen; hier der Name aus `mcp.json`. `brief-pdf` braucht den Server nicht.
 - **Nicht belegt:** in welcher Umgebung Skill-Skripte laufen und ob sie ins Netz dürfen. Der Upload per `curl` an die
   `uploadUrl` von `create_upload` kann in ChatGPT also scheitern; der Skill muss den Ausweichweg (`pdfFile`,
   `pdfUrl`, `pdfBase64`) behalten. Zu Base64, Uploads und Dateigrößen sagt die Doku nichts.
