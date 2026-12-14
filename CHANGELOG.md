@@ -11,6 +11,7 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
   nächsten Schritt und Auffälliges. In Hosts ohne Karten bleibt die volle Darstellung.
 - Skill `briefsenden`: Die Vorschau-Karte ist neu beschrieben: Blättern durch die ersten fünf Seiten, Guthaben
   nach dem Versand, „Guthaben aufladen“ bei zu wenig Guthaben.
+- Skill `briefsenden`: Die Karten zeigen Beträge zuerst in Euro, umschaltbar auf Coins.
 
 ## 1.4.0
 

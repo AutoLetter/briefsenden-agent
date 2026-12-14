@@ -76,6 +76,7 @@ Agents without MCP but with an API key: `references/rest-api.md`.
 
 **Cards.** In ChatGPT and the Claude apps (web, desktop, mobile), three tools show an interactive card. You
 cannot see a card or its content, so never refer to details on it that the tool result does not contain.
+The cards show amounts in euro first; the user can switch them to Coins.
 
 - `preview_letter`: the page as a small sheet (the user can enlarge it and page through the first five pages),
   price with the balance afterwards, buttons "Jetzt senden", or "Guthaben aufladen" and "Als Testbrief senden"
