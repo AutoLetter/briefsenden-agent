@@ -74,11 +74,20 @@ A letter that is still waiting (`QUEUED`, `SCHEDULED`) can be cancelled, sent no
 page: link it when the user wants to stop or change a letter.
 Agents without MCP but with an API key: `references/rest-api.md`.
 
-**The preview card.** In ChatGPT and Claude, `preview_letter` may show an interactive card (page 1, price,
-buttons "Jetzt senden" / "Als Testbrief senden"). You cannot see the card or the page image, and you cannot
-tell whether it rendered: always give the short text summary as well, without repeating every detail. If the
-user pressed a button on the card, the context then says "Letter … sent": do **not** call `send_letter` again,
-continue with the follow-up (step 6). `get_letter` and `list_letters` have no card: you present status yourself.
+**Cards.** In ChatGPT and the Claude apps (web, desktop, mobile), three tools show an interactive card. You
+cannot see a card or its content, so never refer to details on it that the tool result does not contain.
+The cards show amounts in euro first; the user can switch them to Coins.
+
+- `preview_letter`: the page as a small sheet (the user can enlarge it and page through the first five pages),
+  price with the balance afterwards, buttons "Jetzt senden", or "Guthaben aufladen" and "Als Testbrief senden"
+  when the balance is too low. Always give the short text summary as well, without repeating every detail. If
+  the user pressed a button on the card, the context then says "Letter … sent": do **not** call `send_letter`
+  again, continue with the follow-up (step 6).
+- `get_letter`: status, recipient, cost, tracking link and the history. `list_letters`: the letters with
+  recipient, place, status and date; a click on a row shows that letter's status inside the card. When you run
+  in ChatGPT or a Claude app, the card replaces the timeline and the table: your text is the status in words,
+  what happens next and what needs attention (`ERROR`, long stuck), with the link. In every other host (Claude
+  Code, Codex, other agents) there is no card: present status in full as in "Status questions".
 
 ## Links
 
@@ -196,6 +205,7 @@ with the same `previewId` within 30 minutes. Preview expired: preview again and 
 Right after `send_letter`, call `get_letter` with the returned `id` and show the **send receipt** from
 `references/presentation.md`: status in words, what happens next, cost, the link to the letter page (view,
 download, print the PDF), and for registered mail that tracking follows once Deutsche Post has the letter.
+Where the status card shows (see "Cards"), keep the receipt to these points and leave the history to the card.
 
 ### 7. Next steps
 
@@ -223,7 +233,8 @@ it returns the first letter instead of sending twice. Then follow up as in steps
 ## Status questions
 
 `get_letter` with the ID; without ID, `list_letters` (newest first, `search` with recipient, postcode or city;
-`status` to filter, e.g. `ERROR`). Present it as in `references/presentation.md`:
+`status` to filter, e.g. `ERROR`). Present it as in `references/presentation.md`; in ChatGPT and the Claude
+apps the card shows timeline and table, so shorten as described under "Cards":
 
 - **One letter:** status in words with icon, the history (`events`) as a short timeline, cost, tracking link
   for registered mail, link to the letter page, and what happens next.

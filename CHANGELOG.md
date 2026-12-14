@@ -3,6 +3,17 @@
 Versionen nach [SemVer](https://semver.org/lang/de/). Der Abschnitt der jeweiligen Version ist der Text des
 GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.json`.
 
+## 1.5.0
+
+- Skill `briefsenden`: `get_letter` und `list_letters` zeigen in ChatGPT und den Claude-Apps jetzt eine Karte
+  (Briefstatus mit Verlauf, Briefliste mit Klick auf einen Brief; MCP-Server mit den Widgets `letter-status` und
+  `letter-list`). Der Agent wiederholt dort Verlauf und Tabelle nicht mehr als Text, sondern nennt Status,
+  nächsten Schritt und Auffälliges. In Hosts ohne Karten bleibt die volle Darstellung.
+- Skill `briefsenden`: Die Vorschau-Karte ist neu beschrieben: Blättern durch die ersten fünf Seiten, Guthaben
+  nach dem Versand, „Guthaben aufladen“ bei zu wenig Guthaben.
+- Skill `briefsenden`: Die Karten zeigen Beträge zuerst in Euro, umschaltbar auf Coins.
+- README: Der Einrichtungs-Prompt ist neu formuliert, wie auf briefsenden.com.
+
 ## 1.4.0
 
 - Skill `briefsenden`: Ein lokales PDF geht nicht mehr als Base64 durch das Gespräch. Der Agent ruft `create_upload`
