@@ -12,6 +12,7 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
 - Skill `briefsenden`: Die Vorschau-Karte ist neu beschrieben: Blättern durch die ersten fünf Seiten, Guthaben
   nach dem Versand, „Guthaben aufladen“ bei zu wenig Guthaben.
 - Skill `briefsenden`: Die Karten zeigen Beträge zuerst in Euro, umschaltbar auf Coins.
+- README: Der Einrichtungs-Prompt ist neu formuliert, wie auf briefsenden.com.
 
 ## 1.4.0
 

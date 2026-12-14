@@ -30,7 +30,7 @@ nichts abgebucht.
 **Am einfachsten:** Gib deinem KI-Agenten diesen Prompt. Er richtet sich selbst ein oder nennt dir die Schritte:
 
 ```text
-Lies https://www.briefsenden.com/setup.md und verbinde briefsenden.com nach der Anleitung darin.
+Richte den Briefversand über briefsenden.com in diesem Assistenten ein und folge dazu Schritt für Schritt der Anleitung unter https://www.briefsenden.com/setup.md.
 ```
 
 Oder von Hand:
@@ -98,7 +98,7 @@ of a company from its name or website, use your address book and sender profiles
 letter status. You need a [briefsenden.com account](https://www.briefsenden.com/en/register); switch on test mode
 in the dashboard to try it without printing or charging.
 
-- Easiest: tell your agent "Read https://www.briefsenden.com/setup.md and connect briefsenden.com following the instructions in it."
+- Easiest: tell your agent "Set up letter sending with briefsenden.com in this assistant by following the instructions at https://www.briefsenden.com/setup.md step by step."
 - ChatGPT: [chatgpt.com/plugins](https://chatgpt.com/plugins) → "Add custom MCP server" → `https://www.briefsenden.com/mcp`
 - Claude Code: `/plugin marketplace add AutoLetter/briefsenden-agent`, then `/plugin install briefsenden@briefsenden`
 - Claude.ai / Claude Desktop: Settings → Connectors → custom connector `https://www.briefsenden.com/mcp`
