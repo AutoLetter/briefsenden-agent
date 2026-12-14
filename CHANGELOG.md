@@ -1,9 +1,13 @@
 # Changelog
 
 Versionen nach [SemVer](https://semver.org/lang/de/). Der Abschnitt der jeweiligen Version ist der Text des
-GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.json`.
+GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.json`. Unter der Überschrift steht das
+Datum der Veröffentlichung (Datum des Tags); die Überschrift selbst bleibt `## <Version>`, `package.py` und `release.yml`
+suchen genau diese Zeile.
 
 ## 1.5.0
+
+Veröffentlicht am 2026-12-14.
 
 - Skill `briefsenden`: `get_letter` und `list_letters` zeigen in ChatGPT und den Claude-Apps jetzt eine Karte
   (Briefstatus mit Verlauf, Briefliste mit Klick auf einen Brief; MCP-Server mit den Widgets `letter-status` und
@@ -15,6 +19,8 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
 - README: Der Einrichtungs-Prompt ist neu formuliert, wie auf briefsenden.com.
 
 ## 1.4.0
+
+Veröffentlicht am 2026-12-12.
 
 - Skill `briefsenden`: Ein lokales PDF geht nicht mehr als Base64 durch das Gespräch. Der Agent ruft `create_upload`
   (MCP-Server ab 1.4.0), lädt die Datei per `curl -T` an die einmalige `uploadUrl` und nennt nur die `uploadId`
@@ -28,6 +34,8 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
 
 ## 1.3.2
 
+Veröffentlicht am 2026-12-11.
+
 - Skill `briefsenden`: neuer Abschnitt „Missing permission“. Fehlt der Verbindung das Recht zum Versand
   (`letters:write`, in Claude „This connector requires additional permissions“), fordert der Agent einmal zum
   Neuverbinden auf und nennt, dass die Zustimmungsseite „Briefe versenden“ zeigen muss. Hilft das nicht, schlägt er
@@ -39,11 +47,15 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
 
 ## 1.3.1
 
+Veröffentlicht am 2026-12-11.
+
 - Das Repo liegt jetzt unter `AutoLetter/briefsenden-agent`. Links und Installationsbefehle in `plugin.json`,
   `README.md` und `DEVELOPMENT.md` zeigen auf die neue Adresse; die alte leitet weiter. Keine Änderung an den
   Skills.
 
 ## 1.3.0
+
+Veröffentlicht am 2026-12-09.
 
 - Skill `briefsenden`: `preview_letter` bekommt `agent` mit dem Produktnamen des Assistenten, REST-Aufrufe den
   Header `X-Briefsenden-Agent`. briefsenden.com zeigt den Agenten als Quelle des Briefs (ChatGPT, Claude,
@@ -53,6 +65,8 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
   Funktionen stehen im Skill selbst und in `references/`, die der Agent erst nach der Aktivierung liest.
 
 ## 1.2.0
+
+Veröffentlicht am 2026-12-09.
 
 - Skill `briefsenden`: Ablauf von der Anfrage bis zum Status. Holt Absender, Guthaben und Adressbuch selbst,
   fragt Fehlendes in einer Runde mit Antwortvorschlägen (Empfehlung zuerst), zeigt vor der Bestätigung eine
@@ -81,6 +95,8 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
 
 ## 1.1.2
 
+Veröffentlicht am 2026-12-09.
+
 - Plugin-Eintrag (`plugin.json`): Adressbuch und Absenderprofile als Fähigkeit, in den Beschreibungen und
   den Release-Notes. Die Tools dafür (`list_addresses`, `list_sender_profiles` …) sind live.
 - README: Adressbuch und Absenderprofile.
@@ -88,11 +104,15 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
 
 ## 1.1.1
 
+Veröffentlicht am 2026-12-09.
+
 - Plugin-Eintrag (`plugin.json`): Fähigkeiten und Beschreibungen nennen nur noch, was die Tools des Plugins
   können. Adresssuche im Web und Serienbriefe sind aus dem Listing entfernt; die Skills beschreiben beides
   weiterhin.
 
 ## 1.1.0
+
+Veröffentlicht am 2026-12-09.
 
 - Skill `briefsenden`: Druckvorschau mit `preview_letter` vor jedem Versand; `send_letter` verschickt danach genau
   den Brief aus der Vorschau (`previewId`), eine Wiederholung schickt ihn nicht doppelt.
@@ -110,6 +130,8 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
   PDF-Tools statt als Base64.
 
 ## 1.0.0
+
+Veröffentlicht am 2026-12-09.
 
 - Skill `briefsenden`: Briefe über den MCP-Server von briefsenden.com versenden, Kosten schätzen, Guthaben und
   Status abfragen.
