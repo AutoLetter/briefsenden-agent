@@ -189,6 +189,43 @@ deploy/submission, guides/submit-claude-plugin). Vor einer Einreichung dort neu 
 - **Beispiel-Repo `openai/openai-apps-sdk-examples`:** älter als die Doku (`text/html+skybridge`, Assets von einer
   `BASE_URL`, SSE im Node-Server). Kein Vorbild für MIME-Typ und Auslieferung; maßgeblich ist build/chatgpt-ui.
 
+## MCP Registry (`server.json`)
+
+`server.json` ist der Eintrag des MCP-Servers (`https://www.briefsenden.com/mcp`) im offiziellen
+[MCP Registry](https://registry.modelcontextprotocol.io/) als `com.briefsenden/mcp`. Er liegt hier, damit Verzeichnisse
+ihn neben Plugin, Lizenz und Changelog öffentlich lesen können (User, 14.12.2026).
+
+**Zwei Versionen:** `version` in `server.json` ist die Version des **MCP-Servers** (`McpEndpoints.ServerVersion` und
+Server Card im Haupt-Repo `noborder0/briefsenden`). Die Version in `plugin.json` ist die von Plugin und Skills. Beide
+steigen unabhängig voneinander.
+
+**Ablauf bei einer neuen Serverversion:**
+
+1. Im Haupt-Repo `McpEndpoints.ServerVersion` und die Server Card
+   (`briefversand-frontend/public/.well-known/mcp/server-card.json`) heben und deployen.
+2. Hier `server.json` auf dieselben Werte bringen: `name`, `version`, `title`, `description` (≤ 100 Zeichen),
+   `websiteUrl`, `repository`, `icons`, `remotes`. PR auf `main`.
+3. Der Workflow `.github/workflows/mcp-registry.yml` läuft bei jeder Änderung an `server.json` auf `main`. Er vergleicht
+   diese Felder mit der Live-Server-Card auf briefsenden.com und bricht ab, wenn der Server noch nicht deployt ist oder
+   die `version` schon im Registry steht. Sonst meldet er sich per DNS an, veröffentlicht und prüft die Suche des
+   Registry. Von Hand: `gh workflow run mcp-registry.yml -R AutoLetter/briefsenden-agent` (mit `-f verify_only=true`
+   nur prüfen).
+
+**Schlüssel:** Das Registry prüft per DNS, dass der Namensraum `com.briefsenden` uns gehört. Der Workflow liest den
+privaten Ed25519-Schlüssel (Hex) aus dem Repo-Secret `MCP_PRIVATE_KEY`; der öffentliche Schlüssel steht im TXT-Eintrag
+der Apex-Domain `briefsenden.com`. `key.pem` und `mcp-publisher` nie committen (`.gitignore`). Neuer Schlüssel:
+
+```bash
+openssl genpkey -algorithm Ed25519 -out key.pem
+# TXT-Eintrag auf briefsenden.com (nicht unter einer Subdomain):
+echo "v=MCPv1; k=ed25519; p=$(openssl pkey -in key.pem -pubout -outform DER | tail -c 32 | base64)"
+# Secret setzen (Hex des privaten Schlüssels):
+openssl pkey -in key.pem -noout -text | sed -n '/priv:/,/pub:/p' | sed '1d;$d' | tr -d ' :\n' \
+  | gh secret set MCP_PRIVATE_KEY -R AutoLetter/briefsenden-agent
+```
+
+TXT-Eintrag und Secret immer gemeinsam tauschen, danach `key.pem` löschen oder im Passwortmanager ablegen.
+
 ## Weitere Verzeichnisse
 
 | Verzeichnis | Weg |
@@ -198,6 +235,6 @@ deploy/submission, guides/submit-claude-plugin). Vor einer Einreichung dort neu 
 | skills.sh (Vercel) | listet Skills, sobald sie per `npx skills add AutoLetter/briefsenden-agent` installiert werden |
 | SkillsMP | durchsucht GitHub selbst nach `SKILL.md` |
 | Cursor Marketplace | Einreichung über cursor.com, Paket = dieses Repo (Agent Plugins) |
-| MCP Registry | `com.briefsenden/mcp`, im Haupt-Repo (`docs/mcp-registry/`, Workflow `mcp-registry.yml`) |
+| MCP Registry | `com.briefsenden/mcp`, `server.json` in diesem Repo, siehe „MCP Registry“ unten |
 
 ClawHub bewusst nicht (dort wurde über eine Malware-Kampagne berichtet).

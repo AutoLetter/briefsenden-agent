@@ -1,0 +1,81 @@
+# Veröffentlicht server.json im offiziellen MCP Registry (com.briefsenden/mcp).
+# Läuft nur, wenn server.json auf main geändert wird (neue version!), oder von Hand; von Hand mit verify_only prüft er
+# nur, ob die Version aus server.json im Registry steht, und veröffentlicht nichts. Schlüssel: Secret MCP_PRIVATE_KEY
+# (Ed25519, Hex), passend zum TXT-Eintrag auf briefsenden.com; Ablauf in DEVELOPMENT.md („MCP Registry“).
+name: mcp-registry
+
+on:
+  push:
+    branches: [main]
+    paths: [server.json]
+  workflow_dispatch:
+    inputs:
+      verify_only:
+        description: Nur prüfen, ob die Version aus server.json im Registry steht (nichts veröffentlichen)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mcp-registry
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+
+      # Der Server muss diese Version schon ausliefern: die Server Card auf briefsenden.com kommt aus dem Haupt-Repo
+      # (noborder0/briefsenden, McpEndpoints.ServerVersion) und muss in diesen Feldern gleich sein.
+      - name: Gleich der Live-Server-Card
+        run: |
+          curl -sSf https://www.briefsenden.com/.well-known/mcp/server-card.json -o card.json
+          for field in name version title description websiteUrl repository icons remotes; do
+            if [ "$(jq -cS --arg f "$field" '.[$f]' server.json)" != "$(jq -cS --arg f "$field" '.[$f]' card.json)" ]; then
+              echo "::error::$field in server.json weicht von der Server Card auf briefsenden.com ab. Erst den Server deployen."
+              exit 1
+            fi
+          done
+
+      - name: mcp-publisher installieren
+        if: ${{ !inputs.verify_only }}
+        run: curl -sSfL https://github.com/modelcontextprotocol/registry/releases/download/v1.8.9/mcp-publisher_linux_amd64.tar.gz | tar xz mcp-publisher
+
+      - name: Version noch nicht veröffentlicht
+        if: ${{ !inputs.verify_only }}
+        run: |
+          version=$(jq -r .version server.json)
+          if curl -sSf "https://registry.modelcontextprotocol.io/v0/servers?search=com.briefsenden" | jq -e --arg v "$version" '[.servers[].server | select(.name == "com.briefsenden/mcp" and .version == $v)] | length > 0' > /dev/null; then
+            echo "::error::Version $version ist schon veröffentlicht. version in server.json heben (nach dem Deploy des Servers mit derselben Version)."
+            exit 1
+          fi
+
+      - name: Anmelden (DNS)
+        if: ${{ !inputs.verify_only }}
+        env:
+          MCP_PRIVATE_KEY: ${{ secrets.MCP_PRIVATE_KEY }}
+        run: ./mcp-publisher login dns --domain briefsenden.com --private-key "$MCP_PRIVATE_KEY"
+
+      - name: Veröffentlichen
+        if: ${{ !inputs.verify_only }}
+        run: ./mcp-publisher publish
+
+      # Die Suche des Registry zeigt eine neue Version erst nach einigen Sekunden bis Minuten (09.12. und 12.12.2026:
+      # veröffentlicht, aber sofortige Prüfung rot)
+      - name: Prüfen
+        run: |
+          version=$(jq -r .version server.json)
+          for attempt in $(seq 1 12); do
+            if curl -sSf "https://registry.modelcontextprotocol.io/v0/servers?search=com.briefsenden" | jq -e --arg v "$version" '[.servers[].server | select(.version == $v)] | length > 0' > /dev/null; then
+              echo "Version $version steht im Registry (Versuch $attempt)."
+              exit 0
+            fi
+            echo "Versuch $attempt: Version $version noch nicht in der Suche, warte 15 s."
+            sleep 15
+          done
+          echo "::error::Version $version steht 3 Minuten nach dem Veröffentlichen nicht in der Suche des Registry."
+          exit 1
