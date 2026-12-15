@@ -3,7 +3,7 @@
   "name": "com.briefsenden/mcp",
   "version": "1.4.1",
   "title": "briefsenden.com",
-  "description": "Send PDFs as real printed letters by post, incl. registered mail: preview, cost, status, addresses.",
+  "description": "Connect your AI assistant to [briefsenden.com](https://www.briefsenden.com) and automate physical postal mail through MCP. Create, preview, send, and manage letters seamlessly, with no minimum volume or subscription fees. Explore the [MCP integration](https://www.briefsenden.com/api-schnittstelle/mcp).",
   "websiteUrl": "https://www.briefsenden.com/en/api-docs/mcp",
   "repository": { "url": "https://github.com/AutoLetter/briefsenden-agent", "source": "github", "id": "1489449861" },
   "icons": [
