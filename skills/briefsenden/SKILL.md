@@ -27,7 +27,7 @@ a sensible next step.
    questions only for free text (an address, a name). Example:
 
    > **Druck:** 1. Schwarzweiß (empfohlen, 0,91 €) · 2. Farbe (+0,05 €)
-   > **Versand:** 1. Einschreiben Einwurf (empfohlen für Kündigungen, +3,99 €) · 2. Normaler Brief
+   > **Versand:** 1. Einschreiben Einwurf (empfohlen, kommt auch ohne Anwesenheit an, +3,99 €) · 2. Normaler Brief
 
    Take prices in such choices from `estimate_cost`, never from memory or this example.
 
@@ -155,7 +155,7 @@ prices from `estimate_cost`, then preview with the answers.
 |--------|---------|---------------------|
 | `color` | `BW` | The PDF has a coloured logo, photos or coloured text, or the user mentions colour: offer Schwarzweiß / Farbe with the price difference. |
 | `duplex` | `SIMPLEX` | Long letters (≥ 4 pages): mention that duplex saves paper; ask only if the price differs noticeably. Not with registered mail. |
-| `registeredLetter` | none | Legally relevant letters (cancellation, objection, termination, reminder with deadline): **recommend** registered mail as proof, with the surcharge from `estimate_cost`, as a choice. `EINSCHREIBEN_EINWURF` (proof of delivery to the mailbox) is usually enough; `EINSCHREIBEN_RÜCKSCHEIN` gives a signed receipt; `EINSCHREIBEN` hands over against signature. Germany only, single-sided. Never set it without the user's yes. |
+| `registeredLetter` | none | Legally relevant letters (cancellation, objection, termination, reminder with deadline): **recommend** registered mail, with the surcharge from `estimate_cost`, as a choice. `EINSCHREIBEN_EINWURF` arrives even if nobody is home, Deutsche Post documents the drop; `EINSCHREIBEN` hands over against the confirmation of the recipient or an authorised person; `EINSCHREIBEN_RÜCKSCHEIN` adds a receipt sent back by post. Do not call any type a guaranteed proof of receipt and do not tie one type to cancellations; the differences are explained at https://www.briefsenden.com/ratgeber/einschreiben. Germany only, single-sided. Never set it without the user's yes. |
 | `sendAt` | now | Only if the user names a date or the letter must arrive on a day: ISO 8601, up to 90 days ahead. |
 
 Deadlines: if the letter must arrive by a date, say until when it has to go out (Deutsche Post usually takes
