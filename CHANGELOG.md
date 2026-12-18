@@ -5,6 +5,17 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
 Datum der Veröffentlichung (Datum des Tags); die Überschrift selbst bleibt `## <Version>`, `package.py` und `release.yml`
 suchen genau diese Zeile.
 
+## 1.5.1
+
+Veröffentlicht am 2026-12-18.
+
+- Skill `briefsenden`: Einschreiben neutral beschrieben. Keine Art gilt mehr als sicherer Zugangsnachweis oder als
+  „empfohlen für Kündigungen“: Die Deutsche Post nennt Einwurf und Übergabe für Kündigungen, und das
+  Bundesarbeitsgericht hat am 07.05.2026 (2 AZR 184/25) auch dem Auslieferungsbeleg des Einwurf-Einschreibens im
+  Verfahren von 2023 den Anscheinsbeweis abgesprochen. Der Agent verweist für die Unterschiede auf
+  briefsenden.com/ratgeber/einschreiben.
+- Skill `brief-pdf`: Hinweis auf das Einschreiben ohne „als Nachweis“.
+
 ## 1.5.0
 
 Veröffentlicht am 2026-12-14.

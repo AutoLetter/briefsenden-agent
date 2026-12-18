@@ -179,7 +179,7 @@ act on it: the request in the first paragraph, one page if possible.
 
 Legally relevant letters (cancellation, objection, reminder with deadline): name the latest day the letter
 should be sent to arrive in time (post in Germany usually takes 1–3 working days), and mention that the
-`briefsenden` skill can send it as registered mail for proof.
+`briefsenden` skill can send it as registered mail (tracking number and delivery receipt).
 
 ## Fonts
 
