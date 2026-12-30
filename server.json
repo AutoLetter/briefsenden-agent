@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.briefsenden/mcp",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "title": "briefsenden.com",
-  "description": "Connect your AI assistant to [briefsenden.com](https://www.briefsenden.com) and automate physical postal mail through MCP. Create, preview, send, and manage letters seamlessly, with no minimum volume or subscription fees. Explore the [MCP integration](https://www.briefsenden.com/api-schnittstelle/mcp).",
+  "description": "Send PDFs as real printed letters by post, incl. registered mail: preview, cost, status, addresses.",
   "websiteUrl": "https://www.briefsenden.com/en/api-docs/mcp",
   "repository": { "url": "https://github.com/AutoLetter/briefsenden-agent", "source": "github", "id": "1489449861" },
   "icons": [
