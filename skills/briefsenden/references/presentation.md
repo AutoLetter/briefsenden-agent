@@ -19,8 +19,8 @@ oben auswählen.") and put free-text requests (an address, a name) in the messag
 ```markdown
 Zwei kurze Fragen, dann zeige ich dir die Druckvorschau:
 
-**1. Versandart** – für eine Kündigung empfehle ich einen Nachweis:
-   1. Einschreiben Einwurf – Zustellnachweis, + ca. 3,99 € (empfohlen)
+**1. Versandart** – für eine Kündigung empfehle ich ein Einschreiben:
+   1. Einschreiben Einwurf – mit Sendungsnummer und Auslieferungsbeleg, + ca. 3,99 € (empfohlen)
    2. Normaler Brief
 **2. Absender** – 
    1. Erika Mustermann, Berlin (Standard)
