@@ -5,6 +5,13 @@ GitHub-Releases und die Grundlage für `publication.release_notes` in `plugin.js
 Datum der Veröffentlichung (Datum des Tags); die Überschrift selbst bleibt `## <Version>`, `package.py` und `release.yml`
 suchen genau diese Zeile.
 
+## 1.5.2
+
+Veröffentlicht am 2026-12-30.
+
+- Skill `brief-pdf`: `{{Anrede}}` ergibt immer die deutsche Anredezeile, `{{salutation}}` immer die englische, unabhängig
+  von der Kontosprache. `{{Datum}}` ist bei geplanten Briefen der geplante Versandtag.
+
 ## 1.5.1
 
 Veröffentlicht am 2026-12-18.
