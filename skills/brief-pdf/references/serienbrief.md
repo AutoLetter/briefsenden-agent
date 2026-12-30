@@ -30,14 +30,16 @@ the PDF's font only if that font contains every needed character, otherwise in a
 
 | Placeholder | Also | Becomes |
 |-------------|------|---------|
-| `{{Anrede}}` | `{{salutation}}` | Whole salutation without comma: "Sehr geehrter Herr Dr. Müller", "Sehr geehrte Frau Schmidt"; without Herr/Frau but with first and last name "Guten Tag Max Müller"; company only or last name only "Sehr geehrte Damen und Herren". English accounts: "Dear Mr …" / "Dear Sir or Madam". |
+| `{{Anrede}}` | | Whole German salutation without comma: "Sehr geehrter Herr Dr. Müller", "Sehr geehrte Frau Schmidt"; without Herr/Frau but with first and last name "Guten Tag Max Müller"; company only or last name only "Sehr geehrte Damen und Herren". |
+| `{{salutation}}` | | The same in English: "Dear Dr Müller", "Dear Ms Schmidt", "Dear Max Müller", "Dear Sir or Madam". The spelling decides the language, not the account. |
 | `{{Titel}}` | `{{title}}` | Title (Dr., Prof.) |
 | `{{Vorname}}` | `{{firstName}}`, `{{first_name}}` | First name |
 | `{{Name}}`, `{{Nachname}}` | `{{lastName}}`, `{{last_name}}` | Last name |
 | `{{Firma}}` | `{{company}}` | Company |
-| `{{Datum}}` | `{{date}}` | Sending date (format from the account settings) |
+| `{{Datum}}` | `{{date}}` | Sending date, for scheduled letters the scheduled day (format from the account settings). Rescheduling later does not change it. |
 
-Placeholders are not case-sensitive. Write the salutation as `"salutation": "{{Anrede}},"`. Put
+Placeholders are not case-sensitive. Write the salutation as `"salutation": "{{Anrede}},"`,
+in English letters `"{{salutation}},"`. Put
 `{{Datum}}` as the date if the letters may be sent later. Anything else in double braces (e.g.
 `{{Kundennummer}}`) is not replaced and would be printed as it is; the script rejects it. Per-recipient
 values other than these need way 1.
